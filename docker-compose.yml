@@ -1,0 +1,82 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: grado-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-grado_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-grado_secure_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-grado_ni_yano}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    networks:
+      - grado-internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-grado_user} -d ${POSTGRES_DB:-grado_ni_yano}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: grado-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-grado_user}:${POSTGRES_PASSWORD:-grado_secure_pass}@db:5432/${POSTGRES_DB:-grado_ni_yano}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-change-me-in-production}
+    networks:
+      - grado-internal
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_API_BASE: /api
+    container_name: grado-frontend
+    restart: unless-stopped
+    networks:
+      - grado-internal
+
+  proxy:
+    image: nginx:1.27-alpine
+    container_name: grado-proxy
+    restart: unless-stopped
+    depends_on:
+      - frontend
+      - backend
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - grado-internal
+
+  # Optional Cloudflare Tunnel sidecar for zero-port-forwarding public HTTPS access
+  # Start with: docker compose --profile tunnel up -d
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: grado-cloudflared
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    depends_on:
+      - proxy
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    networks:
+      - grado-internal
+
+volumes:
+  pgdata:
+    driver: local
+
+networks:
+  grado-internal:
+    driver: bridge
