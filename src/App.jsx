@@ -9,7 +9,7 @@ import {
   buildUnitsMap,
   calculateTermGWA,
 } from './utils/curriculum';
-import { getAffectedSubjects } from './data_prerequisites';
+import { getAffectedSubjects, getReplacementSubjects } from './data_prerequisites';
 import {
   fetchColleges,
   fetchProgramCurriculum,
@@ -341,18 +341,33 @@ function App() {
     [currentTerm, grades, units, excludedSubjects, droppedSubjects, course]
   );
 
-  // Check downstream prerequisite impact when subjects are dropped (DRP) or failed (5.00)
-  const affectedSubjects = useMemo(() => {
+  // Check downstream prerequisite impact & eligible replacement subjects for irregular students
+  const flaggedCodes = useMemo(() => {
     if (!currentTerm?.subjects) return [];
-    const flaggedCodes = currentTerm.subjects
+    return currentTerm.subjects
       .filter((sub) => {
         if (droppedSubjects.includes(sub.id)) return true;
         const g = parseFloat(grades[sub.id]);
         return !isNaN(g) && g > 3.0;
       })
       .map((sub) => sub.code);
-    return getAffectedSubjects(flaggedCodes, termsData);
-  }, [currentTerm, droppedSubjects, grades, termsData]);
+  }, [currentTerm, droppedSubjects, grades]);
+
+  const affectedSubjects = useMemo(
+    () => getAffectedSubjects(flaggedCodes, termsData),
+    [flaggedCodes, termsData]
+  );
+
+  const replacementSubjects = useMemo(
+    () =>
+      getReplacementSubjects({
+        allTerms: termsData,
+        currentTermIndex: safeTermIndex,
+        currentSubjects: currentTerm?.subjects || [],
+        flaggedCodes,
+      }),
+    [termsData, safeTermIndex, currentTerm, flaggedCodes]
+  );
 
   const handleCalculate = () => {
     if (calculationDetails.details.length < 2) {
@@ -473,18 +488,29 @@ function App() {
     setSubjectToDelete(null);
   };
 
-  const toggleSubjectInclusion = (id) => {
-    setExcludedSubjects((prev) =>
+  const toggleSubjectDrop = (id) => {
+    setDroppedSubjects((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
     setCalculatedResult(null);
     setSaveSuccessMessage('');
   };
 
-  const toggleSubjectDrop = (id) => {
-    setDroppedSubjects((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+  const handleAddCurriculumSubject = (sub) => {
+    const id = `adv-${sub.id}-${Date.now()}`;
+    const subjectItem = {
+      id,
+      code: sub.code,
+      title: sub.title,
+      units: Number(sub.units) || 3,
+    };
+
+    setTermsData((prev) =>
+      prev.map((term, idx) =>
+        idx !== safeTermIndex ? term : { ...term, subjects: [...term.subjects, subjectItem] }
+      )
     );
+    setUnits((prev) => ({ ...prev, [id]: subjectItem.units }));
     setCalculatedResult(null);
     setSaveSuccessMessage('');
   };
@@ -760,15 +786,15 @@ function App() {
           subjects={currentTerm?.subjects || []}
           grades={grades}
           units={units}
-          excludedSubjects={excludedSubjects}
           droppedSubjects={droppedSubjects}
           affectedSubjects={affectedSubjects}
+          replacementSubjects={replacementSubjects}
           isAddingSubject={isAddingSubject}
           newSubject={newSubject}
           onGradeChange={handleGradeChange}
           onUnitChange={handleUnitChange}
-          onToggleInclusion={toggleSubjectInclusion}
           onToggleDrop={toggleSubjectDrop}
+          onAddCurriculumSubject={handleAddCurriculumSubject}
           onStartEdit={handleStartEdit}
           onRemoveSubject={handleRemoveSubject}
           onStartAdding={() => setIsAddingSubject(true)}

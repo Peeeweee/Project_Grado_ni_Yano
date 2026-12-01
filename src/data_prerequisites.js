@@ -271,3 +271,72 @@ export function getAffectedSubjects(flaggedCodes, allTerms) {
 
   return affected;
 }
+
+/**
+ * Computes eligible replacement subjects an irregular student can add from other
+ * semesters in their curriculum, based on official USeP prerequisites:
+ * - Subjects from earlier semesters (< currentTermIndex) are treated as completed.
+ * - Subjects dropped (DRP) or failed (5.00) in the current term cannot satisfy prerequisites.
+ * - Subjects with no prerequisites (e.g., GE/Electives) or whose prerequisites are already
+ *   completed are marked eligible to take/advance.
+ */
+export function getReplacementSubjects({
+  allTerms,
+  currentTermIndex,
+  currentSubjects = [],
+  flaggedCodes = [],
+}) {
+  if (!Array.isArray(allTerms) || allTerms.length <= 1) {
+    return { eligible: [], unavailable: [] };
+  }
+
+  const flaggedSet = new Set(flaggedCodes.map(normalizeCode).filter(Boolean));
+  const currentSet = new Set(currentSubjects.map((s) => normalizeCode(s.code)));
+
+  // Treat subjects from earlier semesters as completed (unless flagged)
+  const completedSet = new Set();
+  allTerms.forEach((term, idx) => {
+    if (idx < currentTermIndex) {
+      (term.subjects || []).forEach((sub) => {
+        const norm = normalizeCode(sub.code);
+        if (!flaggedSet.has(norm)) completedSet.add(norm);
+      });
+    }
+  });
+
+  const eligible = [];
+  const unavailable = [];
+  const seenCodes = new Set();
+
+  allTerms.forEach((term, idx) => {
+    if (idx === currentTermIndex) return;
+    (term.subjects || []).forEach((sub) => {
+      const norm = normalizeCode(sub.code);
+      if (currentSet.has(norm) || seenCodes.has(norm)) return;
+      seenCodes.add(norm);
+
+      const { prerequisites, corequisites } = getSubjectRequisites(sub.code);
+      const missingPre = prerequisites.filter((req) => !completedSet.has(req) || flaggedSet.has(req));
+      const missingCo = corequisites.filter(
+        (req) => !completedSet.has(req) && !currentSet.has(req)
+      );
+
+      if (missingPre.length === 0 && missingCo.length === 0) {
+        eligible.push({
+          ...sub,
+          fromTerm: term.name,
+          tag: prerequisites.length === 0 ? 'No Pre-req' : 'Pre-req Met',
+        });
+      } else {
+        unavailable.push({
+          ...sub,
+          fromTerm: term.name,
+          missing: [...missingPre, ...missingCo],
+        });
+      }
+    });
+  });
+
+  return { eligible, unavailable };
+}
+

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { GRADE_OPTIONS } from '../utils/curriculum';
 import { getSubjectRequisites } from '../data_prerequisites';
 
@@ -5,15 +6,15 @@ export default function GradesTable({
   subjects,
   grades,
   units,
-  excludedSubjects,
   droppedSubjects = [],
   affectedSubjects = [],
+  replacementSubjects = { eligible: [], unavailable: [] },
   isAddingSubject,
   newSubject,
   onGradeChange,
   onUnitChange,
-  onToggleInclusion,
   onToggleDrop,
+  onAddCurriculumSubject,
   onStartEdit,
   onRemoveSubject,
   onStartAdding,
@@ -21,6 +22,13 @@ export default function GradesTable({
   onNewSubjectChange,
   onAddSubject,
 }) {
+  const [addMode, setAddMode] = useState('curriculum'); // 'curriculum' | 'custom'
+  const [showAllReplacements, setShowAllReplacements] = useState(false);
+
+  const hasDropped = droppedSubjects.length > 0;
+  const eligibleList = replacementSubjects.eligible || [];
+  const visibleReplacements = showAllReplacements ? eligibleList : eligibleList.slice(0, 4);
+
   return (
     <div className="grades-card">
       <table className="grades-table">
@@ -31,15 +39,14 @@ export default function GradesTable({
             <th>Unit</th>
             <th>Final</th>
             <th className="mobile-hide">Remarks</th>
-            <th style={{ width: '90px' }}>Include</th>
-            <th style={{ width: '140px' }}>Actions</th>
+            <th style={{ width: '110px' }}>Status</th>
+            <th style={{ width: '96px' }}>Actions</th>
           </tr>
         </thead>
         <tbody>
           {subjects.length > 0 ? (
             subjects.map((sub) => {
               const grade = grades[sub.id] !== undefined ? grades[sub.id] : '';
-              const isExcluded = excludedSubjects.includes(sub.id);
               const isDropped = droppedSubjects.includes(sub.id);
               const { prerequisites, corequisites } = getSubjectRequisites(sub.code);
 
@@ -67,15 +74,8 @@ export default function GradesTable({
                 }
               }
 
-              const rowClasses = [
-                isExcluded ? 'row-excluded' : '',
-                isDropped ? 'row-dropped' : '',
-              ]
-                .filter(Boolean)
-                .join(' ');
-
               return (
-                <tr key={sub.id} className={rowClasses}>
+                <tr key={sub.id} className={isDropped ? 'row-dropped' : ''}>
                   <td className="subject-code">{sub.code}</td>
                   <td className="subject-title">
                     <div>{sub.title}</div>
@@ -120,39 +120,24 @@ export default function GradesTable({
                     )}
                   </td>
                   <td className="mobile-hide">
-                    <span className={isExcluded && !isDropped ? 'status-enrolled' : statusClass}>
-                      {isDropped ? 'DROPPED' : isExcluded ? 'EXCLUDED' : remarks}
-                    </span>
+                    <span className={statusClass}>{remarks}</span>
                   </td>
                   <td className="cell-include">
                     <button
                       type="button"
-                      disabled={isDropped}
-                      className={`toggle-include-btn ${isExcluded || isDropped ? 'is-excluded' : ''}`}
+                      className={`status-toggle-pill ${isDropped ? 'is-dropped' : 'is-enrolled'}`}
                       title={
                         isDropped
-                          ? 'Restore subject to include in GWA'
-                          : isExcluded
-                            ? 'Include in GWA'
-                            : 'Exclude from GWA'
+                          ? 'Click to restore this subject'
+                          : 'Click to drop this subject (DRP)'
                       }
-                      onClick={() => onToggleInclusion(sub.id)}
-                    />
+                      onClick={() => onToggleDrop(sub.id)}
+                    >
+                      {isDropped ? 'DROPPED ↩' : 'ENROLLED'}
+                    </button>
                   </td>
                   <td className="cell-actions">
                     <div className="action-buttons">
-                      <button
-                        type="button"
-                        className={`drop-row-btn ${isDropped ? 'is-dropped' : ''}`}
-                        title={
-                          isDropped
-                            ? 'Restore Dropped Subject'
-                            : 'Drop Subject (Irregular Student)'
-                        }
-                        onClick={() => onToggleDrop(sub.id)}
-                      >
-                        {isDropped ? '↩' : 'DRP'}
-                      </button>
                       <button
                         type="button"
                         className="edit-row-btn"
@@ -185,18 +170,67 @@ export default function GradesTable({
         </tbody>
       </table>
 
+      {/* Irregular Student Replacement Suggestions (shown when 1+ subject is dropped) */}
+      {hasDropped && eligibleList.length > 0 && (
+        <div className="replacement-panel animate-fade-in">
+          <div className="replacement-header">
+            <span>🔄 Eligible Replacement Subjects (Irregular Load)</span>
+            <span className="replacement-count">{eligibleList.length} available</span>
+          </div>
+          <p className="replacement-note">
+            You dropped {droppedSubjects.length} subject{droppedSubjects.length > 1 ? 's' : ''}.
+            These curriculum subjects have all prerequisites met (or no prerequisites) and can be
+            added to your current load:
+          </p>
+          <div className="replacement-grid">
+            {visibleReplacements.map((sub) => (
+              <div key={`${sub.fromTerm}-${sub.id}`} className="replacement-card">
+                <div className="replacement-info">
+                  <div className="replacement-top">
+                    <strong>{sub.code}</strong>
+                    <span className="replacement-units">{sub.units}u</span>
+                    <span className="replacement-tag">{sub.tag}</span>
+                  </div>
+                  <div className="replacement-title">{sub.title}</div>
+                  <div className="replacement-term">From: {sub.fromTerm}</div>
+                </div>
+                <button
+                  type="button"
+                  className="replacement-add-btn"
+                  onClick={() => onAddCurriculumSubject(sub)}
+                >
+                  + Add
+                </button>
+              </div>
+            ))}
+          </div>
+          {eligibleList.length > 4 && (
+            <button
+              type="button"
+              className="replacement-more-btn"
+              onClick={() => setShowAllReplacements((prev) => !prev)}
+            >
+              {showAllReplacements
+                ? 'Show fewer suggestions'
+                : `View all ${eligibleList.length} eligible subjects`}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Prerequisite Cascade Warning (when dropped or failed subjects block later courses) */}
       {affectedSubjects.length > 0 && (
         <div className="prereq-impact-panel animate-fade-in">
           <div className="prereq-impact-header">
-            <span>⚠️ Irregular Student Prerequisite Impact</span>
+            <span>⚠️ Prerequisite Impact Warning</span>
             <span className="prereq-impact-count">
-              {affectedSubjects.length} downstream subject{affectedSubjects.length > 1 ? 's' : ''}{' '}
-              affected
+              {affectedSubjects.length} future subject{affectedSubjects.length > 1 ? 's' : ''}{' '}
+              blocked
             </span>
           </div>
           <p className="prereq-impact-note">
-            Dropping (<code>DRP</code>) or failing (<code>5.00</code>) a prerequisite blocks the
-            following subjects in later semesters:
+            Dropping (<code>DRP</code>) or failing (<code>5.00</code>) a prerequisite prevents
+            enrolling in these downstream subjects until completed:
           </p>
           <div className="prereq-impact-list">
             {affectedSubjects.map((item, idx) => (
@@ -205,9 +239,7 @@ export default function GradesTable({
                   <strong>{item.code}</strong> — {item.title}
                   <div className="prereq-impact-term">{item.termName}</div>
                 </div>
-                <span className="prereq-blocked-badge">
-                  Needs {item.blockedBy.join(', ')}
-                </span>
+                <span className="prereq-blocked-badge">Needs {item.blockedBy.join(', ')}</span>
               </div>
             ))}
           </div>
@@ -216,40 +248,98 @@ export default function GradesTable({
 
       <div className="add-subject-container">
         {!isAddingSubject ? (
-          <button type="button" className="add-subject-btn" onClick={onStartAdding}>
+          <button
+            type="button"
+            className="add-subject-btn"
+            onClick={() => {
+              setAddMode(eligibleList.length > 0 ? 'curriculum' : 'custom');
+              onStartAdding();
+            }}
+          >
             + ADD SUBJECT
           </button>
         ) : (
-          <div className="add-subject-form animate-fade-in">
-            <input
-              className="new-input code-field"
-              placeholder="Code"
-              value={newSubject.code}
-              onChange={(e) => onNewSubjectChange({ ...newSubject, code: e.target.value })}
-            />
-            <input
-              className="new-input title-field"
-              placeholder="Title"
-              value={newSubject.title}
-              onChange={(e) => onNewSubjectChange({ ...newSubject, title: e.target.value })}
-            />
-            <input
-              type="number"
-              min="0"
-              step="0.5"
-              className="new-input unit-field"
-              placeholder="3"
-              value={newSubject.units}
-              onChange={(e) => onNewSubjectChange({ ...newSubject, units: e.target.value })}
-            />
-            <div className="add-actions">
-              <button type="button" className="confirm-add-btn" onClick={onAddSubject}>
-                Add
-              </button>
-              <button type="button" className="cancel-add-btn" onClick={onCancelAdding}>
-                Cancel
-              </button>
-            </div>
+          <div className="add-subject-panel animate-fade-in">
+            {eligibleList.length > 0 && (
+              <div className="add-mode-tabs">
+                <button
+                  type="button"
+                  className={`add-mode-tab ${addMode === 'curriculum' ? 'is-active' : ''}`}
+                  onClick={() => setAddMode('curriculum')}
+                >
+                  From Curriculum ({eligibleList.length} Eligible)
+                </button>
+                <button
+                  type="button"
+                  className={`add-mode-tab ${addMode === 'custom' ? 'is-active' : ''}`}
+                  onClick={() => setAddMode('custom')}
+                >
+                  Custom Subject
+                </button>
+              </div>
+            )}
+
+            {addMode === 'curriculum' && eligibleList.length > 0 ? (
+              <div className="curriculum-picker-list">
+                {eligibleList.map((sub) => (
+                  <div key={`pick-${sub.fromTerm}-${sub.id}`} className="replacement-card">
+                    <div className="replacement-info">
+                      <div className="replacement-top">
+                        <strong>{sub.code}</strong>
+                        <span className="replacement-units">{sub.units}u</span>
+                        <span className="replacement-tag">{sub.tag}</span>
+                      </div>
+                      <div className="replacement-title">{sub.title}</div>
+                      <div className="replacement-term">From: {sub.fromTerm}</div>
+                    </div>
+                    <button
+                      type="button"
+                      className="replacement-add-btn"
+                      onClick={() => onAddCurriculumSubject(sub)}
+                    >
+                      + Add
+                    </button>
+                  </div>
+                ))}
+                <div style={{ marginTop: '0.75rem', textAlign: 'right' }}>
+                  <button type="button" className="cancel-add-btn" onClick={onCancelAdding}>
+                    Done
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="add-subject-form">
+                <input
+                  className="new-input code-field"
+                  placeholder="Code"
+                  value={newSubject.code}
+                  onChange={(e) => onNewSubjectChange({ ...newSubject, code: e.target.value })}
+                />
+                <input
+                  className="new-input title-field"
+                  placeholder="Title"
+                  value={newSubject.title}
+                  onChange={(e) => onNewSubjectChange({ ...newSubject, title: e.target.value })}
+                />
+                <input
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  className="new-input unit-field"
+                  placeholder="3"
+                  value={newSubject.units}
+                  onChange={(e) => onNewSubjectChange({ ...newSubject, units: e.target.value })}
+                />
+                <div className="add-actions">
+                  <button type="button" className="confirm-add-btn" onClick={onAddSubject}>
+                    Add
+                  </button>
+                  <button type="button" className="cancel-add-btn" onClick={onCancelAdding}>
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
