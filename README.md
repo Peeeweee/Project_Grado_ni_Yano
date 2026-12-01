@@ -1,76 +1,49 @@
-# 🦅 Grado ni Yano (USeP Grado Calculator)
+# Grado ni Yano (USeP GWA Calculator)
 
-**Grado ni Yano** is a specialized, mobile-responsive web application designed for students of the **University of Southeastern Philippines (USeP)**. It provides an intuitive interface for calculating General Weighted Average (GWA) based on pre-loaded official curriculums or manual input.
+**Grado ni Yano** is a full-stack, mobile-responsive web application designed for students across all **4 campuses of the University of Southeastern Philippines (USeP)** — **Obrero (Main)**, **Mintal**, **Tagum-Mabini**, and **Malabog Extension**. Built and containerized for **ICE 415 – Cloud Computing**.
 
-![App Preview](file:///c:/Users/Paulo/.gemini/antigravity/brain/21099eff-7433-416b-b206-65c75b0931ab/app_hero_1770127101493.png)
+## Key Features
 
-## 🚀 Key Features
+- **All 4 USeP Campuses:** Covers **11 colleges/academic units**, **71 programs**, and **1,475+ seeded subjects** with verified official USeP unit counts (including 5-unit Biology/Geology courses, 1-unit engineering labs, and split Summer / 4th-Year semesters).
+- **Real-Time GWA & Honors Eligibility:** Official USeP 0.25-increment grading scale (`1.00`–`3.00`, `5.00`, `INC`), step-by-step weighted breakdown, and automatic `University Scholar` / `College Scholar` / `Dean's Lister` evaluation.
+- **Irregular Student Support (`DRP` & Prerequisites):** Built-in prerequisite & co-requisite tags (`Pre-req` / `Co-req`), one-click **Drop Subject (`DRP`)** toggle, and an automatic **Prerequisite Impact** alert showing which downstream subjects in later semesters are blocked.
+- **Structured Full Name & Cloud Persistence:** Collects `First Name`, `M.I.`, and `Last Name`, saving computed GWA records to a self-hosted **PostgreSQL 16** database via an **Express** REST API.
+- **Home Server Cloud Deployment:** Fully containerized with **Docker Compose**, **Nginx Reverse Proxy**, **Tailscale Funnel** (`https://laptop-4guejiuv.tail2bfb41.ts.net/`), and optional **Cloudflare Tunnel**.
 
-- **📖 Pre-loaded Curriculums**: Supports multiple colleges including CIC, Engineering, CAS, Education, and CBA.
-- **⚡ Real-time Calculation**: Instant GWA updates as you enter your grades.
-- **🛠️ Flexible Management**: Add, remove, or toggle subjects to see how they impact your overall average.
-- **📱 Responsive Design**: Fully optimized for both desktop and mobile viewing with a "premium" feel.
-- **📂 Manual Input Mode**: Don't see your course? Use the manual entry to calculate GWAs for any set of subjects.
+## Tech Stack
 
-## 📊 App Screenshots
+- **Frontend:** React 19, Vite 7, Vanilla CSS, custom SVG branding (`public/logo.svg`, `public/favicon.svg`)
+- **Backend:** Node.js 22, Express 4, Helmet, CORS, Morgan (`backend/`)
+- **Database:** PostgreSQL 16 (`database/init.sql`) with persistent `pgdata` volume
+- **Infrastructure:** Docker, Docker Compose, Nginx Reverse Proxy (`infra/nginx/`), Tailscale (`infra/tailscale/`), Cloudflare Tunnel (`infra/dns-tunnel/`)
 
-<table style="width: 100%; border-collapse: collapse;">
-  <tr>
-    <td style="width: 50%; padding: 10px; text-align: center;">
-      <strong>Home Screen</strong><br/>
-      <em>[PLACEHOLDER: Home Screen Preview]</em>
-    </td>
-    <td style="width: 50%; padding: 10px; text-align: center;">
-      <strong>Curriculum Selection</strong><br/>
-      <em>[PLACEHOLDER: College/Program Selection]</em>
-    </td>
-  </tr>
-  <tr>
-    <td style="width: 50%; padding: 10px; text-align: center;">
-      <strong>Grade Entry</strong><br/>
-      <em>[PLACEHOLDER: Grade Input Table]</em>
-    </td>
-    <td style="width: 50%; padding: 10px; text-align: center;">
-      <strong>GWA Results</strong><br/>
-      <em>[PLACEHOLDER: Final Calculation View]</em>
-    </td>
-  </tr>
-</table>
+## Quick Start (Full-Stack Docker)
 
-## 📜 Supported Colleges
-
-- **CIC**: College of Information and Computing
-- **COE**: College of Engineering
-- **CAS**: College of Arts and Sciences
-- **CED**: College of Education
-- **CBA**: College of Business Administration
-
-## 💻 Tech Stack
-
-- **Framework**: [React](https://reactjs.org/)
-- **Build Tool**: [Vite](https://vitejs.dev/)
-- **Styling**: Vanilla CSS (Custom UI Components)
-- **Deployment**: [Vercel](https://vercel.com/)
-
-## 🛠️ Getting Started
-
-### Prerequisites
-- Node.js (v18 or higher)
-- npm or yarn
-
-### Installation
 1. Clone the repository:
    ```bash
-   git clone https://github.com/Peeeweee/Project_Grado_Liyag.git
+   git clone https://github.com/Peeeweee/Project_Grado_ni_Yano.git
+   cd Project_Grado_ni_Yano
    ```
-2. Install dependencies:
+2. Create your environment file:
    ```bash
-   npm install
+   cp .env.example .env
    ```
-3. Run the development server:
+3. Build and start all 4 containers (`db`, `backend`, `frontend`, `proxy`):
    ```bash
-   npm run dev
+   docker compose up -d --build
    ```
+4. Open **http://localhost:8080** (or verify with `.\scripts\verify-deployment.ps1 -BaseUrl "http://localhost:8080"`).
+
+### Local Frontend Development Only
+```bash
+npm install
+npm run dev
+```
+
+## ICE 415 Documentation
+- [Technical Documentation](docs/ICE415_Technical_Documentation.md)
+- [Compliance Matrix & Pipeline](docs/ICE415_Compliance_and_Pipeline.md)
+- [Group Video Presentation & Demo Script](docs/ICE415_Video_Script.md)
 
 ---
-*Created with ❤️ for the USeP Community.*
+*Created for the USeP Community.*
