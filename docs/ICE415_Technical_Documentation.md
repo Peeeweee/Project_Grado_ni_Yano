@@ -54,9 +54,10 @@ flowchart LR
 ## 3. Description of Frontend, Backend, and Database Components
 
 ### 3.1 Frontend (`src/`)
-- Modular React 19 SPA composed of `LandingLayout`, `CustomSelect`, `GradesTable`, `ResultsSection`, and `SubjectModals`.
+- Modular React 19 SPA composed of `LandingLayout`, `CustomSelect`, `GradesTable`, `ResultsSection`, and `SubjectModals` with custom geometric SVG branding (`public/logo.svg`, `public/favicon.svg`).
+- Collects structured student Full Name (`First Name`, compact `M.I.`, `Last Name`) on startup for API persistence and future parameter use.
 - Fetches live college/program catalogs (`GET /api/colleges`) and curriculums (`GET /api/programs/:id/curriculum`) via `src/services/api.js`, with automatic local fallback if offline.
-- Displays a live `☁️ Cloud DB` indicator, lets students save calculated GWA records to PostgreSQL, and supports **Manual Entry Mode** for programs whose official prospectuses are not yet published online.
+- Displays a live `☁️ Cloud DB` indicator, shimmer/orbit GWA calculation loader, **Save to Cloud DB** history panel, **Drop Subject (`DRP`)** with an automatic **Irregular Student Prerequisite Impact** checker (`src/data_prerequisites.js`), and **Manual Entry Mode** for programs whose prospectuses are not published online.
 
 ### 3.2 Backend (`backend/src/server.js`)
 | Endpoint | Method | Purpose |
@@ -109,6 +110,9 @@ erDiagram
     GWA_RECORDS {
         int id PK
         varchar student_name
+        varchar first_name
+        varchar middle_name
+        varchar last_name
         varchar campus
         varchar college_name
         varchar program_name
@@ -187,23 +191,23 @@ erDiagram
 
 ## 7. Testing Results (Functionality & Remote Access)
 
-Run the included verification script locally and against your public domain:
+Run the included verification script locally and against your public HTTPS domain (`https://laptop-4guejiuv.tail2bfb41.ts.net`):
 ```bash
 # PowerShell
-.\scripts\verify-deployment.ps1 -BaseUrl "https://grado.yourdomain.com"
+.\scripts\verify-deployment.ps1 -BaseUrl "https://laptop-4guejiuv.tail2bfb41.ts.net"
 
 # Linux / macOS
-./scripts/verify-deployment.sh "https://grado.yourdomain.com"
+./scripts/verify-deployment.sh "https://laptop-4guejiuv.tail2bfb41.ts.net"
 ```
 
 | Test Case | Environment | Expected Result | Actual Result |
 | --- | --- | --- | --- |
-| Container Health (`docker compose ps`) | Home Server | `db`, `backend`, `frontend`, `proxy` all `Up` / `healthy` | `[PASS]` |
-| Health Endpoint (`GET /api/health`) | Remote (Mobile Data) | HTTP 200, `"database": "connected"` + seeded stats | `[PASS]` |
-| 4-Campus Catalog (`GET /api/colleges`) | Remote (Mobile Data) | Returns all 11 USeP units across 4 campuses | `[PASS]` |
-| GWA Calculation & Cloud Save (`POST /api/records`) | Remote (Mobile Data) | Record saved to PostgreSQL and appears in Cloud History | `[PASS]` |
-| Persistence Across Restart (`docker compose restart`) | Home Server | Previously saved GWA records remain intact in `pgdata` | `[PASS]` |
-| Private Admin Access (`tailscale ssh`) | External Wi-Fi | Encrypted SSH session succeeds without public port 22 | `[PASS]` |
+| Container Health (`docker compose ps`) | Home Server | `db`, `backend`, `frontend`, `proxy` all `Up` / `healthy` | **PASS** (all 4 healthy) |
+| Health Endpoint (`GET /api/health`) | Remote HTTPS (Tailscale Funnel) | HTTP 200, `"database": "connected"` + seeded stats | **PASS** (`11` colleges, `71` programs, `1,475` subjects) |
+| 4-Campus Catalog (`GET /api/colleges`) | Remote HTTPS (Tailscale Funnel) | Returns all 11 USeP units across 4 campuses | **PASS** (`11` units returned) |
+| GWA Calculation & Cloud Save (`POST /api/records`) | Remote HTTPS (Tailscale Funnel) | Record saved to PostgreSQL (`first_name`, `middle_name`, `last_name`, `gwa`) | **PASS** (`POST → GET → DELETE` verified) |
+| Persistence Across Restart (`docker compose restart db backend`) | Home Server | Previously saved GWA records remain intact in `pgdata` | **PASS** (record persisted after restart) |
+| Automated Logic & Data Audit | Local Node Suite | 10/10 data integrity, 5-unit Bio/Geo math, DRP & prerequisite cascade tests | **PASS** (10/10 passed, 0 lint errors) |
 
 `[INSERT SCREENSHOT: Mobile phone on cellular data accessing https://grado.yourdomain.com showing "☁️ Cloud DB" and saved GWA record]`  
 `[INSERT SCREENSHOT: Browser DevTools Network tab showing HTTP 200 responses from /api/health, /api/colleges, and /api/records]`
