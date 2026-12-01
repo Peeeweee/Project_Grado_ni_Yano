@@ -2,12 +2,12 @@
 
 **Project:** Grado ni Yano – Cloud-Hosted USeP GWA Calculator  
 **Course:** ICE 415 – Professional Elective 5 (Cloud Computing)  
-**Presenters:** Group of 3 Members
+**Presenters:** Kent Paulo R. Delgado, John Renan N. Labay, Earl Josh B. Delgado
 
 ---
 
 ## Part 1 — Project Overview, Features & Full-Stack Architecture (~2.5 mins)
-**Speaker:** Member 1  
+**Speaker:** Kent Paulo R. Delgado  
 **On Screen:** Title slide -> Architecture diagram -> VS Code (`src/`, `backend/`, `database/init.sql`)
 
 - **Intro (30s):** Introduce the group and **Grado ni Yano**, a GWA calculator and Dean's List eligibility checker designed for USeP students across all 4 campuses (Obrero, Mintal, Tagum-Mabini, Malabog).
@@ -20,7 +20,7 @@
 ---
 
 ## Part 2 — Home Server, Docker & Cloud Networking Concepts (~2.5 mins)
-**Speaker:** Member 2  
+**Speaker:** John Renan N. Labay  
 **On Screen:** `docker-compose.yml` -> `infra/nginx/default.conf` -> Terminal (`docker compose ps`, `tailscale status`) -> Cloudflare Tunnel & DNS Dashboard
 
 - **Containerization (1m):** Walk through `docker-compose.yml` (`grado-db` with `pgdata` volume, `grado-backend` with healthcheck, `grado-frontend`, `grado-proxy`). Emphasize that only Nginx is exposed and `db`/`backend` stay isolated on `grado-internal`.
@@ -33,7 +33,7 @@
 ---
 
 ## Part 3 — Live Remote Access Demo & Verification (~3 mins)
-**Speaker:** Member 3  
+**Speaker:** Earl Josh B. Delgado  
 **On Screen:** Phone on **Mobile Data (Wi-Fi OFF)** or external browser + Terminal running `verify-deployment`
 
 1. **Prove External Network (20s):** Show Wi-Fi turned OFF / cellular data active, then open `https://grado.<your-domain.com>`.

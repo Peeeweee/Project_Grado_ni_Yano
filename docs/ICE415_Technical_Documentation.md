@@ -16,11 +16,11 @@ Matthew Feri Tanutan
 Part-Time Instructor, College of Information and Computing
 
 **Submitted by:**  
-1. `[Member 1 Full Name]` – Full-Stack Architecture & Database Lead  
-2. `[Member 2 Full Name]` – Home Server, Docker & Networking Lead  
-3. `[Member 3 Full Name]` – Testing, Remote Access Verification & Documentation Lead  
+1. **Kent Paulo R. Delgado** – Full-Stack Architecture & Database Lead  
+2. **John Renan N. Labay** – Home Server, Docker & Networking Lead  
+3. **Earl Josh B. Delgado** – Testing, Remote Access Verification & Documentation Lead  
 
-**Date:** `[Month Day, Year]`  
+**Date:** December 1, 2026  
 **Repository:** `https://github.com/Peeeweee/Project_Grado_ni_Yano`  
 **Live Remote URL:** `https://laptop-4guejiuv.tail2bfb41.ts.net/`
 
