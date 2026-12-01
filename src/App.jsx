@@ -535,7 +535,7 @@ function App() {
         <LandingLayout buttonText="PROCEED" onNext={handleNameSubmit} currentStep={1} totalSteps={3}>
           <div className="landing-input-group">
             <div className="fullname-grid">
-              <div>
+              <div className="fullname-first">
                 <label className="field-label" htmlFor="student-first-name">
                   First Name *
                 </label>
@@ -543,7 +543,7 @@ function App() {
                   id="student-first-name"
                   type="text"
                   className="premium-input"
-                  placeholder="e.g. Hanna Mae"
+                  placeholder="First name"
                   value={studentProfile.firstName}
                   onChange={(e) =>
                     setStudentProfile((prev) => ({ ...prev, firstName: e.target.value }))
@@ -552,7 +552,24 @@ function App() {
                   autoFocus
                 />
               </div>
-              <div>
+              <div className="fullname-mi">
+                <label className="field-label field-label-center" htmlFor="student-middle-name">
+                  M.I.
+                </label>
+                <input
+                  id="student-middle-name"
+                  type="text"
+                  maxLength={4}
+                  className="premium-input mi-input"
+                  placeholder="M.I."
+                  value={studentProfile.middleName}
+                  onChange={(e) =>
+                    setStudentProfile((prev) => ({ ...prev, middleName: e.target.value }))
+                  }
+                  onKeyDown={(e) => e.key === 'Enter' && handleNameSubmit()}
+                />
+              </div>
+              <div className="fullname-last">
                 <label className="field-label" htmlFor="student-last-name">
                   Last Name *
                 </label>
@@ -560,7 +577,7 @@ function App() {
                   id="student-last-name"
                   type="text"
                   className="premium-input"
-                  placeholder="e.g. Ceniza"
+                  placeholder="Last name"
                   value={studentProfile.lastName}
                   onChange={(e) =>
                     setStudentProfile((prev) => ({ ...prev, lastName: e.target.value }))
@@ -568,22 +585,6 @@ function App() {
                   onKeyDown={(e) => e.key === 'Enter' && handleNameSubmit()}
                 />
               </div>
-            </div>
-            <div>
-              <label className="field-label" htmlFor="student-middle-name">
-                Middle Name / Initial (Optional)
-              </label>
-              <input
-                id="student-middle-name"
-                type="text"
-                className="premium-input"
-                placeholder="e.g. D. or Santos"
-                value={studentProfile.middleName}
-                onChange={(e) =>
-                  setStudentProfile((prev) => ({ ...prev, middleName: e.target.value }))
-                }
-                onKeyDown={(e) => e.key === 'Enter' && handleNameSubmit()}
-              />
             </div>
           </div>
         </LandingLayout>

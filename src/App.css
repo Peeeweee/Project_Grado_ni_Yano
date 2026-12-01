@@ -2061,17 +2061,44 @@ select.grade-input {
 }
 
 
-/* Structured Full Name Grid */
+/* Structured Full Name Grid (First Name | compact M.I. | Last Name) */
 .fullname-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+  grid-template-columns: 1fr 82px 1fr;
+  gap: 0.7rem;
   width: 100%;
+  align-items: end;
+}
+
+.field-label-center {
+  text-align: center;
+  margin-left: 0;
+}
+
+.mi-input {
+  text-align: center;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
 }
 
 @media (max-width: 520px) {
   .fullname-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 78px;
+    grid-template-areas:
+      'first mi'
+      'last last';
+  }
+
+  .fullname-first {
+    grid-area: first;
+  }
+
+  .fullname-mi {
+    grid-area: mi;
+  }
+
+  .fullname-last {
+    grid-area: last;
   }
 }
 
