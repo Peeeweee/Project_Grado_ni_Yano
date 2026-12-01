@@ -1,32 +1,10 @@
-export const COLLEGES = {
-    "College of Information and Computing": [
-        "BS in Information Technology (Specialization: Information Security)",
-        "BS in Computer Science (Specialization: Data Science)",
-        "BS in Information Technology (Specialization: Business Technology Management)",
-        "Bachelor of Library and Information Science (BLIS)"
-    ],
-    "College of Engineering": [
-        "BS in Civil Engineering (Transportation Engineering)",
-        "BS in Electronics Engineering (BSECE)",
-        "BS in Electrical Engineering (BSEE)",
-        "BS in Geodetic Engineering (BSGE)",
-        "BS in Mechanical Engineering (BSME)",
-        "BS in Mining Engineering",
-        "BS in Sanitary Engineering (BSSE)",
-        "BS in Geology",
-        "BS in Agricultural and Biosystems Engineering (BSABE)"
-    ],
-    "College of Arts and Sciences": [
-        "Bachelor of Science in Mathematics",
-        "Bachelor of Science in Statistics",
-        "BS in Biology (Specialization: Animal Biology)",
-        "BS in Biology (Specialization: Plant Biology)",
-        "BA in English Language major in Applied Linguistics",
-        "BA in Literature and Cultural Studies"
-    ],
-    "College of Education": ["Elementary Education", "Secondary Education"],
-    "College of Business Administration": ["Accountancy", "Business Management", "Entrepreneurship"]
-};
+import { EXTRA_CURRICULUMS, CAMPUS_CATALOG } from './data_campuses.js';
+
+export { CAMPUS_CATALOG };
+
+export const COLLEGES = Object.fromEntries(
+    CAMPUS_CATALOG.map((col) => [col.name, col.programs.map((p) => p.name)])
+);
 
 // Common Subjects Utility
 const GE_COMMONS = {
@@ -217,14 +195,14 @@ export const CURRICULUMS = {
             name: "Fourth Year - 1st Semester",
             subjects: [
                 GE_COMMONS.ICE414, GE_COMMONS.ICE415,
-                { id: "Thesis 400_41", code: "Thesis 400", title: "Thesis", units: 3 }
+                { id: "Thesis 400_41", code: "Thesis 400", title: "Thesis", units: 2 }
             ]
         },
         {
             name: "Fourth Year - 2nd Semester",
             subjects: [
                 { id: "CS 4212", code: "CS 4212", title: "Legal, Ethical, Policy Issues in Data Science", units: 3 },
-                { id: "Thesis 400_42", code: "Thesis 400", title: "Thesis", units: 3 }
+                { id: "Thesis 400_42", code: "Thesis 400", title: "Thesis", units: 2 }
             ]
         }
     ],
@@ -283,32 +261,56 @@ export const CURRICULUMS = {
     ],
     "Bachelor of Library and Information Science (BLIS)": [
         {
-            name: "1st Year - 1st Semester",
-            subjects: [GE_COMMONS.GE113, GE_COMMONS.GE114, { id: "LIS 111", code: "LIS 111", title: "Intro to LIS", units: 3 }, { id: "LST 111", code: "LST 111", title: "Academic Librarianship", units: 3 }, { id: "LST 112", code: "LST 112", title: "Special/Public Librarianship", units: 3 }, { id: "LICT 111", code: "LICT 111", title: "Info Processing & Handling", units: 3 }, GE_COMMONS.PE111, GE_COMMONS.NSTP111]
+            name: "First Year - 1st Semester",
+            subjects: [GE_COMMONS.GE113, GE_COMMONS.GE114, { id: "LIS 111", code: "LIS 111", title: "Introduction to Library and Information Science", units: 3 }, { id: "LST 111", code: "LST 111", title: "School/Academic Librarianship", units: 3 }, { id: "LST 112", code: "LST 112", title: "Special/Public Librarianship", units: 3 }, { id: "LICT 111", code: "LICT 111", title: "Information Processing and Handling in Libraries and Information Centers", units: 3 }, GE_COMMONS.PE111, GE_COMMONS.NSTP111]
         },
         {
-            name: "1st Year - 2nd Semester",
-            subjects: [GE_COMMONS.GE111, GE_COMMONS.GE112, { id: "LIS 122", code: "LIS 122", title: "Collection Mgmt 1", units: 2 }, { id: "LIS 123", code: "LIS 123", title: "Intro to Records Mgmt", units: 3 }, { id: "LST 123", code: "LST 123", title: "Philosophies of Teaching", units: 3 }, { id: "LICT 122", code: "LICT 122", title: "Web Tech in Libraries", units: 3 }, GE_COMMONS.PE122, GE_COMMONS.NSTP122]
+            name: "First Year - 2nd Semester",
+            subjects: [GE_COMMONS.GE111, GE_COMMONS.GE112, { id: "LIS 122", code: "LIS 122", title: "Collection Management of Information Resources 1", units: 3 }, { id: "LIS 123", code: "LIS 123", title: "Introduction to Records Management and Archives", units: 3 }, { id: "LST 123", code: "LST 123", title: "Philosophies & Principles of Teaching", units: 3 }, { id: "LICT 122", code: "LICT 122", title: "Web Technologies in Libraries & Information Centers", units: 3 }, GE_COMMONS.PE122, GE_COMMONS.NSTP122]
         },
         {
-            name: "2nd Year - 1st Semester",
-            subjects: [GE_COMMONS.GE217, GE_COMMONS.GE218, { id: "LIS 214", code: "LIS 214", title: "Info Resources & Services 1", units: 3 }, { id: "LIS 215", code: "LIS 215", title: "Organization of Info 1", units: 3 }, { id: "LIS 216", code: "LIS 216", title: "Collection Mgmt 2", units: 3 }, { id: "LST 214", code: "LST 214", title: "Preservation of Info Resources", units: 3 }, { id: "LICT 213", code: "LICT 213", title: "Digital Libraries", units: 3 }, GE_COMMONS.PE213]
+            name: "Second Year - 1st Semester",
+            subjects: [GE_COMMONS.GE217, GE_COMMONS.GE218, { id: "LIS 214", code: "LIS 214", title: "Information Resources and Services 1", units: 3 }, { id: "LIS 215", code: "LIS 215", title: "Organization of Information Resources 1", units: 3 }, { id: "LIS 216", code: "LIS 216", title: "Collection Management of Information Resources 2", units: 3 }, { id: "LST 214", code: "LST 214", title: "Preservation of Information Resources", units: 3 }, { id: "LICT 213", code: "LICT 213", title: "Digital Libraries and Resources", units: 3 }, GE_COMMONS.PE213]
         },
         {
-            name: "2nd Year - 2nd Semester",
-            subjects: [GE_COMMONS.GE215, GE_COMMONS.GE216, { id: "LIS 227", code: "LIS 227", title: "Info Resources & Services 2", units: 3 }, { id: "LIS 228", code: "LIS 228", title: "Organization of Info 2", units: 3 }, { id: "LIS 228b", code: "LIS 228b", title: "Library Materials for Children", units: 3 }, { id: "LST 225", code: "LST 225", title: "Educational Tech", units: 3 }, { id: "LICT 224", code: "LICT 224", title: "Programming Fundamentals", units: 3 }, GE_COMMONS.PE224]
+            name: "Second Year - 2nd Semester",
+            subjects: [GE_COMMONS.GE215, GE_COMMONS.GE216, { id: "LIS 227", code: "LIS 227", title: "Information Resources and Services 2", units: 3 }, { id: "LIS 228", code: "LIS 228", title: "Organization of Information Resources 2", units: 3 }, { id: "LIS 229", code: "LIS 229", title: "Library Materials for Children and Young Adults", units: 3 }, { id: "LST 225", code: "LST 225", title: "Educational Technology", units: 3 }, { id: "LICT 224", code: "LICT 224", title: "Programming Fundamentals", units: 3 }, GE_COMMONS.PE224]
+        },
+        {
+            name: "Third Year - 1st Semester",
+            subjects: [
+                GE_COMMONS.EGE312, GE_COMMONS.EGE313,
+                { id: "LIS 3110", code: "LIS 3110", title: "Indexing and Abstracting", units: 3 },
+                { id: "LIS 3111", code: "LIS 3111", title: "Management of Libraries and Information Centers", units: 3 },
+                { id: "LST 316", code: "LST 316", title: "Indigenous Knowledge and Multi Cultural", units: 3 },
+                { id: "LST 317", code: "LST 317", title: "Introduction to Data Science", units: 3 },
+                { id: "LICT 315", code: "LICT 315", title: "Systems Analysis and Design in Libraries & Information Centers", units: 3 },
+                { id: "LICE 311", code: "LICE 311", title: "Professional Elective 1", units: 3 }
+            ]
+        },
+        {
+            name: "Third Year - 2nd Semester",
+            subjects: [
+                GE_COMMONS.EGE311, GE_COMMONS.GE319,
+                { id: "LIS 3212", code: "LIS 3212", title: "Information Literacy", units: 3 },
+                { id: "LIS 3213", code: "LIS 3213", title: "Research Methods in Library and Information Science", units: 3 },
+                { id: "LST 328", code: "LST 328", title: "Introduction to Data Mining", units: 3 },
+                { id: "LICT 326", code: "LICT 326", title: "Database Design for Libraries", units: 3 },
+                { id: "LICE 322", code: "LICE 322", title: "Professional Elective 2", units: 3 },
+                { id: "LICE 323", code: "LICE 323", title: "Professional Elective 3", units: 3 }
+            ]
         },
         {
             name: "Summer",
-            subjects: [{ id: "LP 331", code: "LP 331", title: "Library Practice/Campus Practicum", units: 3 }]
+            subjects: [{ id: "LP 331", code: "LP 331", title: "Library Practice I (Out Campus Practicum)", units: 3 }]
         },
         {
-            name: "4th Year - 1st Semester",
-            subjects: [{ id: "LIS 400_41", code: "LIS 400", title: "Thesis", units: 3 }, { id: "LICE 414", code: "LICE 414", title: "Prof Elective 4", units: 3 }, { id: "LP 412", code: "LP 412", title: "Library Practice", units: 3 }]
+            name: "Fourth Year - 1st Semester",
+            subjects: [{ id: "LIS 400_41", code: "LIS 400", title: "Thesis/Research Writing", units: 3 }, { id: "LICE 414", code: "LICE 414", title: "Professional Elective 4", units: 3 }, { id: "LP 412", code: "LP 412", title: "Library Practice II (In Campus Practicum)", units: 3 }]
         },
         {
-            name: "4th Year - 2nd Semester",
-            subjects: [{ id: "LIS 400_42", code: "LIS 400", title: "Thesis Research Writing", units: 3 }, { id: "LST 429", code: "LST 429", title: "Foreign Language", units: 3 }, { id: "KORA 21", code: "KORA 21", title: "Integrated Course Review", units: 3 }]
+            name: "Fourth Year - 2nd Semester",
+            subjects: [{ id: "LIS 400_42", code: "LIS 400", title: "Thesis/Research Writing", units: 3 }, { id: "LST 429", code: "LST 429", title: "Foreign Language", units: 3 }, { id: "ICR 421", code: "ICR 421", title: "Integrated Course Review", units: 3 }]
         }
     ],
     "BS in Civil Engineering (Transportation Engineering)": [
@@ -317,9 +319,9 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.GE111, GE_COMMONS.GE112, GE_COMMONS.GE215,
                 { id: "Math 111", code: "Math 111", title: "Engineering Calculus 1", units: 3 },
-                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 3 },
-                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 3 },
-                { id: "CEC 111", code: "CEC 111", title: "Civil Engineering Orientation", units: 3 },
+                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 4 },
+                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 1 },
+                { id: "CEC 111", code: "CEC 111", title: "Civil Engineering Orientation", units: 2 },
                 GE_COMMONS.PE111, GE_COMMONS.NSTP111
             ]
         },
@@ -328,9 +330,9 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.GE113, GE_COMMONS.GE114, GE_COMMONS.GE217,
                 { id: "Math 121", code: "Math 121", title: "Engineering Calculus 2", units: 3 },
-                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 3 },
-                { id: "BES 102", code: "BES 102", title: "Computer Aided Drafting", units: 3 },
-                { id: "Nat Sci 3", code: "Nat Sci 3", title: "Engineering Geology", units: 3 },
+                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 4 },
+                { id: "BES 102", code: "BES 102", title: "Computer Aided Drafting", units: 1 },
+                { id: "Nat Sci 3", code: "Nat Sci 3", title: "Engineering Geology", units: 2 },
                 GE_COMMONS.PE122, GE_COMMONS.NSTP122
             ]
         },
@@ -346,7 +348,7 @@ export const CURRICULUMS = {
                 GE_COMMONS.GE216, GE_COMMONS.EGE311, GE_COMMONS.GE319,
                 { id: "Math 211", code: "Math 211", title: "Differential Equations", units: 3 },
                 { id: "Math 212", code: "Math 212", title: "Engineering Data Analysis", units: 3 },
-                { id: "BES 115", code: "BES 115", title: "Mechanics of Rigid Bodies", units: 3 },
+                { id: "BES 115", code: "BES 115", title: "Mechanics of Rigid Bodies", units: 5 },
                 { id: "BES 106", code: "BES 106", title: "Engineering Economics", units: 3 },
                 GE_COMMONS.PE213
             ]
@@ -357,10 +359,10 @@ export const CURRICULUMS = {
                 GE_COMMONS.GE218,
                 { id: "Math 311", code: "Math 311", title: "Numerical Solutions to CE Problems", units: 3 },
                 GE_COMMONS.EGE312,
-                { id: "BES 105", code: "BES 105", title: "Mechanics of Deformable Bodies", units: 3 },
+                { id: "BES 105", code: "BES 105", title: "Mechanics of Deformable Bodies", units: 4 },
                 { id: "BES 107", code: "BES 107", title: "Methods of Research", units: 3 },
                 { id: "CEC 221", code: "CEC 221", title: "Fundamentals of Surveying", units: 3 },
-                { id: "CEC 221F", code: "CEC 221F", title: "Fundamentals of Surveying, Field", units: 3 },
+                { id: "CEC 221F", code: "CEC 221F", title: "Fundamentals of Surveying, Field", units: 1 },
                 { id: "CEC 222", code: "CEC 222", title: "Building System Design", units: 3 },
                 GE_COMMONS.PE224
             ]
@@ -377,42 +379,42 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.EGE313,
                 { id: "BES 109", code: "BES 109", title: "Engineering Management", units: 3 },
-                { id: "CEC 311", code: "CEC 311", title: "Structural Theory", units: 3 },
+                { id: "CEC 311", code: "CEC 311", title: "Structural Theory", units: 4 },
                 { id: "CEC 312", code: "CEC 312", title: "Principle of Transportation Engineering", units: 3 },
                 { id: "CEC 313", code: "CEC 313", title: "Geotechnical Engineering, Lecture", units: 3 },
-                { id: "CEC 313L", code: "CEC 313L", title: "Geotechnical Engineering, Lab", units: 3 },
-                { id: "CEC 314", code: "CEC 314", title: "Quantity Surveying", units: 3 },
-                { id: "CEC 315", code: "CEC 315", title: "Hydraulics, lecture", units: 3 },
-                { id: "CEC 315L", code: "CEC 315L", title: "Hydraulics lab", units: 3 }
+                { id: "CEC 313L", code: "CEC 313L", title: "Geotechnical Engineering, Lab", units: 1 },
+                { id: "CEC 314", code: "CEC 314", title: "Quantity Surveying", units: 2 },
+                { id: "CEC 315", code: "CEC 315", title: "Hydraulics, lecture", units: 4 },
+                { id: "CEC 315L", code: "CEC 315L", title: "Hydraulics lab", units: 1 }
             ]
         },
         {
             name: "Third Year - 2nd Semester",
             subjects: [
                 { id: "CEC 321", code: "CEC 321", title: "Highway and Railroad Engineering", units: 3 },
-                { id: "CEC 322", code: "CEC 322", title: "Construction Materials and Testing, lecture", units: 3 },
-                { id: "CEC 322L", code: "CEC 322L", title: "Construction Materials and Testing Lab", units: 3 },
-                { id: "CEC 323", code: "CEC 323", title: "Principle of Steel & Timber Design", units: 3 },
-                { id: "CEC 324", code: "CEC 324", title: "Principle of Reinforced Pre-stressed Concrete", units: 3 },
-                { id: "CEC 325", code: "CEC 325", title: "Hydrology", units: 3 },
-                { id: "CEC 326", code: "CEC 326", title: "Construction Methods and Project Management", units: 3 },
-                { id: "CEC 327", code: "CEC 327", title: "CE Laws, Ethics and Contracts", units: 3 },
+                { id: "CEC 322", code: "CEC 322", title: "Construction Materials and Testing, lecture", units: 2 },
+                { id: "CEC 322L", code: "CEC 322L", title: "Construction Materials and Testing Lab", units: 1 },
+                { id: "CEC 323", code: "CEC 323", title: "Principle of Steel & Timber Design", units: 4 },
+                { id: "CEC 324", code: "CEC 324", title: "Principle of Reinforced Pre-stressed Concrete", units: 4 },
+                { id: "CEC 325", code: "CEC 325", title: "Hydrology", units: 2 },
+                { id: "CEC 326", code: "CEC 326", title: "Construction Methods and Project Management", units: 2 },
+                { id: "CEC 327", code: "CEC 327", title: "CE Laws, Ethics and Contracts", units: 2 },
                 { id: "BES 110", code: "BES 110", title: "Technopreneurship", units: 3 }
             ]
         },
         {
             name: "Off Semester 3",
             subjects: [
-                { id: "CENC", code: "CENC", title: "Basic Driving and Automotive", units: 3 },
-                { id: "CE IC 2", code: "CE IC 2", title: "Scaffold Erection", units: 3 },
-                { id: "CE IC S", code: "CE IC S", title: "Disaster Risk Management", units: 3 }
+                { id: "CE IC 1", code: "CE IC 1", title: "Basic Driving and Automotive", units: 1 },
+                { id: "CE IC 2", code: "CE IC 2", title: "Scaffold Erection", units: 1 },
+                { id: "CE IC 3", code: "CE IC 3", title: "Disaster Risk Management", units: 1 }
             ]
         },
         {
             name: "Fourth Year - 1st Semester",
             subjects: [
                 { id: "CEC 400", code: "CEC 400", title: "CE Project (Specialization Project, Thesis)", units: 3 },
-                { id: "CE FC 4", code: "CE FC 4", title: "Field trip and Seminars", units: 3 },
+                { id: "CE IC 4", code: "CE IC 4", title: "Field trip and Seminars", units: 1 },
                 { id: "CE 43_1", code: "CE 43", title: "Professional Course Specialized 1", units: 3 },
                 { id: "CE 43_2", code: "CE 43", title: "Professional Course - Specialized 2", units: 3 },
                 { id: "CE 43_3", code: "CE 43", title: "Professional Course-Specialized 3", units: 3 },
@@ -424,9 +426,9 @@ export const CURRICULUMS = {
             name: "Fourth Year - 2nd Semester",
             subjects: [
                 { id: "CEC 400_2", code: "CEC 400", title: "CE Project (Specialization Project, Thesis)", units: 3 },
-                { id: "CE Elective", code: "CE Elective", title: "Correlation Course", units: 3 },
-                { id: "CEC 401", code: "CEC 401", title: "Specialized On-the-Job Training (320 hrs)", units: 3 },
-                { id: "ELEC", code: "ELEC", title: "FREE ELECTIVE", units: 3 }
+                { id: "CE Elective", code: "CE Elective", title: "Correlation Course", units: 2 },
+                { id: "CEC 401", code: "CEC 401", title: "Specialized On-the-Job Training (320 hrs)", units: 2 },
+                { id: "ELEC 1", code: "ELEC 1", title: "FREE ELECTIVE", units: 1 }
             ]
         }
     ],
@@ -436,8 +438,8 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.GE111, GE_COMMONS.GE112, GE_COMMONS.GE217,
                 { id: "Math 111", code: "Math 111", title: "Engineering Calculus 1", units: 3 },
-                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 3 },
-                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 3 },
+                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 4 },
+                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 1 },
                 { id: "ECE 111", code: "ECE 111", title: "Computer Programming Object Oriented Programming", units: 3 },
                 { id: "ECE IC1", code: "ECE IC1", title: "Integration Course for ECE 1", units: 3 },
                 GE_COMMONS.PE111, GE_COMMONS.NSTP111
@@ -448,9 +450,9 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.GE113, GE_COMMONS.GE114,
                 { id: "Math 121", code: "Math 121", title: "Engineering Calculus 2", units: 3 },
-                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 3 },
+                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 4 },
                 { id: "Nat Sci 2L", code: "Nat Sci 2L", title: "College Physics", units: 3 },
-                { id: "BES 102", code: "BES 102", title: "Computer Aided Drafting", units: 3 },
+                { id: "BES 102", code: "BES 102", title: "Computer Aided Drafting", units: 1 },
                 { id: "ECE IC2", code: "ECE IC2", title: "Integration Course for ECE 2", units: 3 },
                 GE_COMMONS.PE122, GE_COMMONS.NSTP122
             ]
@@ -462,9 +464,9 @@ export const CURRICULUMS = {
                 { id: "Math 211", code: "Math 211", title: "Differential Equations", units: 3 },
                 { id: "Math 212", code: "Math 212", title: "Engineering Data Analysis", units: 3 },
                 { id: "EE 211", code: "EE 211", title: "Electrical Circuits 1", units: 3 },
-                { id: "EE 211L", code: "EE 211L", title: "Electrical Circuits 1 Lab", units: 3 },
+                { id: "EE 211L", code: "EE 211L", title: "Electrical Circuits 1 Lab", units: 1 },
                 { id: "ECE 211", code: "ECE 211", title: "Electronic Devices and Circuits", units: 3 },
-                { id: "ECE 211L", code: "ECE 211L", title: "Electronic Devices and Circuits Lab", units: 3 },
+                { id: "ECE 211L", code: "ECE 211L", title: "Electronic Devices and Circuits Lab", units: 1 },
                 { id: "ECE 212", code: "ECE 212", title: "Fundamentals of Scientific Computing", units: 3 },
                 { id: "ECE IC3", code: "ECE IC3", title: "Integration Course for ECE 3", units: 3 },
                 GE_COMMONS.PE213
@@ -476,13 +478,13 @@ export const CURRICULUMS = {
                 GE_COMMONS.EGE311,
                 { id: "BES 106", code: "BES 106", title: "Engineering Economics", units: 3 },
                 { id: "EE 221", code: "EE 221", title: "Electrical Circuits 2", units: 3 },
-                { id: "EE 221L", code: "EE 221L", title: "Electrical Circuits 2 Lab", units: 3 },
+                { id: "EE 221L", code: "EE 221L", title: "Electrical Circuits 2 Lab", units: 1 },
                 { id: "ECE 221", code: "ECE 221", title: "Electronic Circuit Analysis & Design", units: 3 },
-                { id: "ECE 221L", code: "ECE 221L", title: "Electronic Circuit Analysis & Design Lab", units: 3 },
+                { id: "ECE 221L", code: "ECE 221L", title: "Electronic Circuit Analysis & Design Lab", units: 1 },
                 { id: "ECE 222", code: "ECE 222", title: "Principles of Communication Systems", units: 3 },
-                { id: "ECE 222L", code: "ECE 222L", title: "Principles of Communication Systems Lab", units: 3 },
+                { id: "ECE 222L", code: "ECE 222L", title: "Principles of Communication Systems Lab", units: 1 },
                 { id: "ECE 223", code: "ECE 223", title: "Advanced Engineering Mathematics for ECE", units: 3 },
-                { id: "ECE 223L", code: "ECE 223L", title: "Advanced Engineering Mathematics for ECE Lab", units: 3 },
+                { id: "ECE 223L", code: "ECE 223L", title: "Advanced Engineering Mathematics for ECE Lab", units: 1 },
                 { id: "ECE IC4", code: "ECE IC4", title: "Integration Course for ECE 4", units: 3 },
                 GE_COMMONS.PE224
             ]
@@ -491,13 +493,13 @@ export const CURRICULUMS = {
             name: "Third Year - 1st Semester",
             subjects: [
                 { id: "ECE 311", code: "ECE 311", title: "Electronic Systems and Designs", units: 3 },
-                { id: "ECE 311L", code: "ECE 311L", title: "Electronic Systems and Designs Lab", units: 3 },
+                { id: "ECE 311L", code: "ECE 311L", title: "Electronic Systems and Designs Lab", units: 1 },
                 { id: "ECE 312", code: "ECE 312", title: "Signals, Spectra, Signal Processing", units: 3 },
-                { id: "ECE 312L", code: "ECE 312L", title: "Signals, Spectra, Signal Processing Lab", units: 3 },
+                { id: "ECE 312L", code: "ECE 312L", title: "Signals, Spectra, Signal Processing Lab", units: 1 },
                 { id: "ECE 313", code: "ECE 313", title: "Modulation & Coding Techniques", units: 3 },
-                { id: "ECE 313L", code: "ECE 313L", title: "Modulation & Coding Techniques Lab", units: 3 },
+                { id: "ECE 313L", code: "ECE 313L", title: "Modulation & Coding Techniques Lab", units: 1 },
                 { id: "ECE 314", code: "ECE 314", title: "Logic Circuits Design & Switching Theory", units: 3 },
-                { id: "ECE 314L", code: "ECE 314L", title: "Logic Circuits Design & Switching Theory Lab", units: 3 },
+                { id: "ECE 314L", code: "ECE 314L", title: "Logic Circuits Design & Switching Theory Lab", units: 1 },
                 { id: "ECE 315", code: "ECE 315", title: "Electromagnetics for ECE", units: 3 },
                 GE_COMMONS.GE218, GE_COMMONS.EGE313
             ]
@@ -506,15 +508,15 @@ export const CURRICULUMS = {
             name: "Third Year - 2nd Semester",
             subjects: [
                 { id: "ECE 321", code: "ECE 321", title: "Data Communications", units: 3 },
-                { id: "ECE 321L", code: "ECE 321L", title: "Data Communications Lab", units: 3 },
+                { id: "ECE 321L", code: "ECE 321L", title: "Data Communications Lab", units: 1 },
                 { id: "ECE 322", code: "ECE 322", title: "Transmission Media, Antenna System & Design", units: 3 },
-                { id: "EGE 322", code: "EGE 322", title: "Transmission Media, Antenna System & Design Lab", units: 3 },
+                { id: "ECE 322L", code: "ECE 322L", title: "Transmission Media, Antenna System & Design Lab", units: 1 },
                 { id: "ECE 323", code: "ECE 323", title: "Feedback and Control Systems", units: 3 },
-                { id: "ECE 323L", code: "ECE 323L", title: "Feedback and Control Systems Lab", units: 3 },
+                { id: "ECE 323L", code: "ECE 323L", title: "Feedback and Control Systems Lab", units: 1 },
                 { id: "ECE 324", code: "ECE 324", title: "Microprocessor & Microcontroller Systems", units: 3 },
-                { id: "ECE 324L", code: "ECE 324L", title: "Microprocessor & Microcontroller Systems Lab", units: 3 },
+                { id: "ECE 324L", code: "ECE 324L", title: "Microprocessor & Microcontroller Systems Lab", units: 1 },
                 { id: "ECE EL1", code: "ECE EL1", title: "ECE Elective 1", units: 3 },
-                { id: "ECE EL1L", code: "ECE EL1L", title: "ECE Elective 1 Lab", units: 3 },
+                { id: "ECE EL1L", code: "ECE EL1L", title: "ECE Elective 1 Lab", units: 1 },
                 { id: "BES 107", code: "BES 107", title: "Methods of Research", units: 3 }
             ]
         },
@@ -528,7 +530,7 @@ export const CURRICULUMS = {
             name: "Fourth Year - 1st Semester",
             subjects: [
                 { id: "BES 109", code: "BES 109", title: "Engineering Management", units: 3 },
-                { id: "BES 110", code: "BES 110", title: "Technoprenuership", units: 3 },
+                { id: "BES 110", code: "BES 110", title: "Technopreneurship", units: 3 },
                 { id: "BES 112", code: "BES 112", title: "Environmental Science and Engineering", units: 3 },
                 { id: "BES 114", code: "BES 114", title: "Material Science and Engineering", units: 3 },
                 { id: "ECE 400", code: "ECE 400", title: "Capstone Project", units: 3 },
@@ -536,7 +538,7 @@ export const CURRICULUMS = {
                 { id: "ECE 412", code: "ECE 412", title: "Industrial Plant Visits and Seminars", units: 3 },
                 { id: "ECE 413", code: "ECE 413", title: "Free Elective", units: 3 },
                 { id: "ECE EL2", code: "ECE EL2", title: "ECE Elective 2", units: 3 },
-                { id: "ECE EL2L", code: "ECE EL2L", title: "ECE Elective 2 Lab", units: 3 }
+                { id: "ECE EL2L", code: "ECE EL2L", title: "ECE Elective 2 Lab", units: 1 }
             ]
         },
         {
@@ -554,8 +556,8 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.GE111, GE_COMMONS.GE112, GE_COMMONS.GE215, GE_COMMONS.GE216,
                 { id: "Math 111", code: "Math 111", title: "Engineering Calculus 1", units: 3 },
-                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 3 },
-                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 3 },
+                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 4 },
+                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 1 },
                 GE_COMMONS.PE111, GE_COMMONS.NSTP111
             ]
         },
@@ -565,8 +567,8 @@ export const CURRICULUMS = {
                 GE_COMMONS.GE113, GE_COMMONS.GE114,
                 { id: "Math 121", code: "Math 121", title: "Engineering Calculus 2", units: 3 },
                 { id: "Math 212", code: "Math 212", title: "Engineering Data Analysis", units: 3 },
-                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 3 },
-                { id: "BES 102", code: "BES 102", title: "Computer Aided Drafting", units: 3 },
+                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 4 },
+                { id: "BES 102", code: "BES 102", title: "Computer Aided Drafting", units: 1 },
                 { id: "BES 100", code: "BES 100", title: "Computer Fundamentals and Programming", units: 3 },
                 GE_COMMONS.PE122, GE_COMMONS.NSTP122
             ]
@@ -576,7 +578,7 @@ export const CURRICULUMS = {
             subjects: [
                 { id: "Math 211", code: "Math 211", title: "Differential Equations", units: 3 },
                 { id: "EE 211", code: "EE 211", title: "Electrical Circuits 1", units: 3 },
-                { id: "EE 211L", code: "EE 211L", title: "Electrical Circuits 1 Lab", units: 3 },
+                { id: "EE 211L", code: "EE 211L", title: "Electrical Circuits 1 Lab", units: 1 },
                 { id: "BES 104", code: "BES 104", title: "Engineering Mechanics", units: 3 },
                 { id: "BES 108", code: "BES 108", title: "Fluid Mechanics", units: 3 },
                 { id: "AEE 213", code: "AEE 213", title: "Basic Thermodynamics", units: 3 },
@@ -589,11 +591,11 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.EGE311, GE_COMMONS.GE218,
                 { id: "EE 221", code: "EE 221", title: "Electrical Circuits 2", units: 3 },
-                { id: "EE 221L", code: "EE 221L", title: "Electrical Circuits 2 Lab", units: 3 },
+                { id: "EE 221L", code: "EE 221L", title: "Electrical Circuits 2 Lab", units: 1 },
                 { id: "EE 222", code: "EE 222", title: "Advanced Engineering Mathematics for EE", units: 3 },
                 { id: "EE 223", code: "EE 223", title: "Electromagnetics 1", units: 3 },
                 { id: "AEE 221", code: "AEE 221", title: "Electronic Circuits Devices and Analysis", units: 3 },
-                { id: "AEE 221L", code: "AEE 221L", title: "Electronic Circuits Devices and Analysis Lab", units: 3 },
+                { id: "AEE 221L", code: "AEE 221L", title: "Electronic Circuits Devices and Analysis Lab", units: 1 },
                 { id: "AEE 222", code: "AEE 222", title: "Fundamentals of Deformable Bodies", units: 3 },
                 GE_COMMONS.PE224
             ]
@@ -603,14 +605,14 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.EGE313,
                 { id: "EE 311", code: "EE 311", title: "Electrical Machines 1", units: 3 },
-                { id: "EE 311L", code: "EE 311L", title: "Electrical Machines 1 Lab", units: 3 },
+                { id: "EE 311L", code: "EE 311L", title: "Electrical Machines 1 Lab", units: 1 },
                 { id: "EE 312", code: "EE 312", title: "EE Laws Codes and Professional Ethics", units: 3 },
                 { id: "EE 313", code: "EE 313", title: "Feedback Control Systems", units: 3 },
                 { id: "BES 114", code: "BES 114", title: "Material Science and Engineering", units: 3 },
                 { id: "AEE 311", code: "AEE 311", title: "Industrial Electronics", units: 3 },
-                { id: "AEE 311L", code: "AEE 311L", title: "Industrial Electronics Lab", units: 3 },
+                { id: "AEE 311L", code: "AEE 311L", title: "Industrial Electronics Lab", units: 1 },
                 { id: "AEE 313", code: "AEE 313", title: "Logic Circuits Design and Switching Theory", units: 3 },
-                { id: "AEE 313L", code: "AEE 313L", title: "Logic Circuits Design and Switching Theory Lab", units: 3 },
+                { id: "AEE 313L", code: "AEE 313L", title: "Logic Circuits Design and Switching Theory Lab", units: 1 },
                 { id: "ECE 222", code: "ECE 222", title: "Principles of Communication Systems", units: 3 }
             ]
         },
@@ -620,16 +622,16 @@ export const CURRICULUMS = {
                 { id: "BES 109", code: "BES 109", title: "Engineering Management", units: 3 },
                 { id: "BES 110", code: "BES 110", title: "Technopreneurship", units: 3 },
                 { id: "EE 321", code: "EE 321", title: "Electrical Machines 2", units: 3 },
-                { id: "EE 321L", code: "EE 321L", title: "Electrical Machines 2 Lab", units: 3 },
+                { id: "EE 321L", code: "EE 321L", title: "Electrical Machines 2 Lab", units: 1 },
                 { id: "EE 322", code: "EE 322", title: "Electrical Standards and Practice", units: 3 },
                 { id: "EE 323", code: "EE 323", title: "Instrumentation and Control", units: 3 },
-                { id: "EE 323L", code: "EE 323L", title: "Instrumentation and Control Lab", units: 3 },
+                { id: "EE 323L", code: "EE 323L", title: "Instrumentation and Control Lab", units: 1 },
                 { id: "AEE 321", code: "AEE 321", title: "Microprocessor Systems", units: 3 },
-                { id: "AEE 321L", code: "AEE 321L", title: "Microprocessor Systems Lab", units: 3 },
+                { id: "AEE 321L", code: "AEE 321L", title: "Microprocessor Systems Lab", units: 1 },
                 { id: "BES 107", code: "BES 107", title: "Methods of Research", units: 3 },
                 { id: "EE EL1", code: "EE EL1", title: "EE Elective 1", units: 3 },
                 { id: "EE 324", code: "EE 324", title: "Numerical Methods and Analysis", units: 3 },
-                { id: "EE 324L", code: "EE 324L", title: "Numerical Methods and Analysis Lab", units: 3 }
+                { id: "EE 324L", code: "EE 324L", title: "Numerical Methods and Analysis Lab", units: 1 }
             ]
         },
         {
@@ -637,16 +639,16 @@ export const CURRICULUMS = {
             subjects: [
                 { id: "EE 400", code: "EE 400", title: "Capstone Design Project", units: 3 },
                 { id: "EE 411", code: "EE 411", title: "Power System Analysis", units: 3 },
-                { id: "EE 411L", code: "EE 411L", title: "Power System Analysis Lab", units: 3 },
+                { id: "EE 411L", code: "EE 411L", title: "Power System Analysis Lab", units: 1 },
                 { id: "EE 412", code: "EE 412", title: "Industrial Plant Visits and Seminars", units: 3 },
                 { id: "EE 413", code: "EE 413", title: "Electrical Systems & Illumination Engg Design", units: 3 },
-                { id: "EE 413L", code: "EE 413L", title: "Electrical Systems & Illumination Engg Design Lab", units: 3 },
+                { id: "EE 413L", code: "EE 413L", title: "Electrical Systems & Illumination Engg Design Lab", units: 1 },
                 { id: "EE 414L", code: "EE 414L", title: "Fundamentals of Power Plant Engineering Design", units: 3 },
                 { id: "EE 415", code: "EE 415", title: "Distribution Systems and Substation Design", units: 3 },
-                { id: "EE 415L", code: "EE 415L", title: "Distribution Systems and Substation Design Lab", units: 3 },
+                { id: "EE 415L", code: "EE 415L", title: "Distribution Systems and Substation Design Lab", units: 1 },
                 { id: "EE EL2", code: "EE EL2", title: "EE Elective 2", units: 3 },
                 { id: "EE 416", code: "EE 416", title: "Electrical Apparatus and Devices", units: 3 },
-                { id: "EE 416L", code: "EE 416L", title: "Electrical Apparatus and Devices Lab", units: 3 }
+                { id: "EE 416L", code: "EE 416L", title: "Electrical Apparatus and Devices Lab", units: 1 }
             ]
         },
         {
@@ -667,7 +669,7 @@ export const CURRICULUMS = {
                 GE_COMMONS.GE111, GE_COMMONS.GE112,
                 { id: "GEn 111", code: "GEn 111", title: "Geodetic Engineering Orientation", units: 3 },
                 { id: "GEn 112", code: "GEn 112", title: "General Surveying 1", units: 3 },
-                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 3 },
+                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 1 },
                 { id: "BES 103", code: "BES 103", title: "Computer Fundamentals and Programming", units: 3 },
                 { id: "Math 111", code: "Math 111", title: "Engineering Calculus 1", units: 3 },
                 GE_COMMONS.PE111, GE_COMMONS.NSTP111
@@ -678,7 +680,7 @@ export const CURRICULUMS = {
             subjects: [
                 { id: "GEn 121", code: "GEn 121", title: "General Surveying 2", units: 3 },
                 { id: "GEn 122", code: "GEn 122", title: "Intro to the Laws on Private & Public Lands", units: 3 },
-                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 3 },
+                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 4 },
                 { id: "BES 111", code: "BES 111", title: "Computer Aided Drafting", units: 3 },
                 { id: "Geo 111", code: "Geo 111", title: "Principles of Geology", units: 3 },
                 { id: "Math 121", code: "Math 121", title: "Engineering Calculus 2", units: 3 },
@@ -763,9 +765,9 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.GE111, GE_COMMONS.GE112, GE_COMMONS.GE113,
                 { id: "Math 111", code: "Math 111", title: "Engineering Calculus 1", units: 3 },
-                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 3 },
+                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 4 },
                 { id: "ME 111", code: "ME 111", title: "Orientation to Mechanical Engineering", units: 3 },
-                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 3 },
+                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 1 },
                 GE_COMMONS.PE111, GE_COMMONS.NSTP111
             ]
         },
@@ -774,7 +776,7 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.GE114, GE_COMMONS.GE217, GE_COMMONS.GE218,
                 { id: "Math 121", code: "Math 121", title: "Engineering Calculus 2", units: 3 },
-                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 3 },
+                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 4 },
                 { id: "BES 103", code: "BES 103", title: "Computer Fundamentals and Programming", units: 3 },
                 GE_COMMONS.PE122, GE_COMMONS.NSTP122
             ]
@@ -788,8 +790,8 @@ export const CURRICULUMS = {
                 { id: "ME 211", code: "ME 211", title: "Thermodynamics 1", units: 3 },
                 { id: "ME 212L", code: "ME 212L", title: "Workshop Theory and Practice", units: 3 },
                 { id: "AME 1", code: "AME 1", title: "Basic Electrical Engineering", units: 3 },
-                { id: "AME 1L", code: "AME 1L", title: "Basic Electrical Engineering Laboratory", units: 3 },
-                { id: "BES 115", code: "BES 115", title: "Mechanics of Rigid Bodies", units: 3 },
+                { id: "AME 1L", code: "AME 1L", title: "Basic Electrical Engineering Laboratory", units: 1 },
+                { id: "BES 115", code: "BES 115", title: "Mechanics of Rigid Bodies", units: 5 },
                 GE_COMMONS.PE213
             ]
         },
@@ -799,11 +801,11 @@ export const CURRICULUMS = {
                 { id: "Math 221", code: "Math 221", title: "Advanced Mathematics for ME", units: 3 },
                 { id: "ME 221", code: "ME 221", title: "Thermodynamics 2", units: 3 },
                 { id: "ME 222", code: "ME 222", title: "Machine Elements", units: 3 },
-                { id: "ME 222L", code: "ME 222L", title: "Machine Elements Laboratory", units: 3 },
+                { id: "ME 222L", code: "ME 222L", title: "Machine Elements Laboratory", units: 1 },
                 { id: "ME 223", code: "ME 223", title: "Machine Shop Theory", units: 3 },
                 { id: "ME 224", code: "ME 224", title: "Heat Transfer", units: 3 },
-                { id: "BES 102", code: "BES 102", title: "Computer Aided Drafting", units: 3 },
-                { id: "BES 105", code: "BES 105", title: "Mechanics of Deformable Bodies", units: 3 },
+                { id: "BES 102", code: "BES 102", title: "Computer Aided Drafting", units: 1 },
+                { id: "BES 105", code: "BES 105", title: "Mechanics of Deformable Bodies", units: 4 },
                 { id: "BES 108", code: "BES 108", title: "Fluid Mechanics", units: 3 },
                 GE_COMMONS.PE224
             ]
@@ -813,15 +815,15 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.EGE311,
                 { id: "ME 311", code: "ME 311", title: "Fluid Machineries", units: 3 },
-                { id: "ME 312L", code: "ME 312L", title: "Mechanical Engineering Laboratory 1", units: 3 },
+                { id: "ME 312L", code: "ME 312L", title: "Mechanical Engineering Laboratory 1", units: 1 },
                 { id: "ME 313", code: "ME 313", title: "Refrigeration Systems", units: 3 },
                 { id: "ME 314", code: "ME 314", title: "Combustion Engineering", units: 3 },
                 { id: "ME 315L", code: "ME 315L", title: "Computer Applications for ME", units: 3 },
                 { id: "AME 2", code: "AME 2", title: "Basic Electronics Engineering", units: 3 },
-                { id: "AME 2L", code: "AME 2L", title: "Basic Electronics Engineering Laboratory", units: 3 },
+                { id: "AME 2L", code: "AME 2L", title: "Basic Electronics Engineering Laboratory", units: 1 },
                 { id: "BES 106", code: "BES 106", title: "Engineering Economics", units: 3 },
                 { id: "BES 111", code: "BES 111", title: "Materials Science and Engineering for ME", units: 3 },
-                { id: "BES 111L", code: "BES 111L", title: "Material Science and Engineering Laboratory", units: 3 }
+                { id: "BES 111L", code: "BES 111L", title: "Material Science and Engineering Laboratory", units: 1 }
             ]
         },
         {
@@ -829,14 +831,14 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.EGE312,
                 { id: "ME 321", code: "ME 321", title: "Power Plant Design with Renewable Energy", units: 3 },
-                { id: "ME 321L", code: "ME 321L", title: "Power Plant Design with Renewable Energy Lab", units: 3 },
+                { id: "ME 321L", code: "ME 321L", title: "Power Plant Design with Renewable Energy Lab", units: 1 },
                 { id: "ME 322", code: "ME 322", title: "Machine Design 1", units: 3 },
                 { id: "ME 323", code: "ME 323", title: "Control Engineering", units: 3 },
-                { id: "ME 323L", code: "ME 323L", title: "Control Engineering Laboratory", units: 3 },
-                { id: "ME 324L", code: "ME 324L", title: "Mechanical Engineering Laboratory 2", units: 3 },
+                { id: "ME 323L", code: "ME 323L", title: "Control Engineering Laboratory", units: 1 },
+                { id: "ME 324L", code: "ME 324L", title: "Mechanical Engineering Laboratory 2", units: 1 },
                 { id: "ME 325", code: "ME 325", title: "Air-conditioning and Ventilation Systems", units: 3 },
                 { id: "AME 3", code: "AME 3", title: "DC & AC Machinery", units: 3 },
-                { id: "AME 3L", code: "AME 3L", title: "DC & AC Machinery Laboratory", units: 3 },
+                { id: "AME 3L", code: "AME 3L", title: "DC & AC Machinery Laboratory", units: 1 },
                 { id: "BES 107", code: "BES 107", title: "Methods of Research", units: 3 }
             ]
         },
@@ -845,10 +847,10 @@ export const CURRICULUMS = {
             subjects: [
                 { id: "ME 400", code: "ME 400", title: "ME Capstone Project", units: 3 },
                 { id: "ME 411", code: "ME 411", title: "Machine Design 2", units: 3 },
-                { id: "ME 411L", code: "ME 411L", title: "Machine Design 2 Laboratory", units: 3 },
+                { id: "ME 411L", code: "ME 411L", title: "Machine Design 2 Laboratory", units: 1 },
                 { id: "ME 412", code: "ME 412", title: "Industrial Plant Engineering", units: 3 },
-                { id: "ME 412L", code: "ME 412L", title: "Industrial Plant Engineering Laboratory", units: 3 },
-                { id: "ME 413L", code: "ME 413L", title: "Mechanical Engineering Laboratory 3", units: 3 },
+                { id: "ME 412L", code: "ME 412L", title: "Industrial Plant Engineering Laboratory", units: 1 },
+                { id: "ME 413L", code: "ME 413L", title: "Mechanical Engineering Laboratory 3", units: 1 },
                 { id: "ME 414", code: "ME 414", title: "Industrial Processes with Plant Visits and Seminars", units: 3 },
                 { id: "ME 415_1", code: "ME 415", title: "ME Laws Ethics Contracts, Codes and Standards", units: 3 },
                 { id: "ME 415_2", code: "ME 415", title: "Vibration Engineering", units: 3 },
@@ -873,8 +875,8 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.GE111, GE_COMMONS.GE112,
                 { id: "Math 111", code: "Math 111", title: "Engineering Calculus 1", units: 3 },
-                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 3 },
-                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 3 },
+                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 4 },
+                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 1 },
                 { id: "Geol 111", code: "Geol 111", title: "Principles of Geology", units: 3 },
                 GE_COMMONS.PE111, GE_COMMONS.NSTP111
             ]
@@ -884,7 +886,7 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.GE113, GE_COMMONS.GE114, GE_COMMONS.GE217,
                 { id: "Math 121", code: "Math 121", title: "Engineering Calculus 2", units: 3 },
-                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 3 },
+                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 4 },
                 { id: "BES 102", code: "BES 102", title: "Computer-Aided Drafting", units: 3 },
                 { id: "Geol 122", code: "Geol 122", title: "Elementary Mineralogy", units: 3 },
                 GE_COMMONS.PE122, GE_COMMONS.NSTP122
@@ -932,7 +934,7 @@ export const CURRICULUMS = {
                 { id: "EM 322", code: "EM 322", title: "Mine Ventilation", units: 3 },
                 { id: "EM 323", code: "EM 323", title: "Basic Mechanical Equipment", units: 3 },
                 { id: "EM TS1", code: "EM TS1", title: "Track Specialization 1", units: 3 },
-                { id: "BES 105", code: "BES 105", title: "Mechanics of Deformable Bodies", units: 3 },
+                { id: "BES 105", code: "BES 105", title: "Mechanics of Deformable Bodies", units: 4 },
                 { id: "BES 106", code: "BES 106", title: "Engineering Economics", units: 3 },
                 { id: "BES 107", code: "BES 107", title: "Methods of Research", units: 3 },
                 { id: "AEM", code: "AEM", title: "Basic Electrical Engineering", units: 3 }
@@ -971,8 +973,8 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.GE111, GE_COMMONS.GE112, GE_COMMONS.GE215,
                 { id: "Math 111", code: "Math 111", title: "Engineering Calculus 1", units: 3 },
-                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 3 },
-                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 3 },
+                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 4 },
+                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 1 },
                 { id: "SEP 111", code: "SEP 111", title: "Sanitary Engineering Orientation", units: 3 },
                 GE_COMMONS.PE111, GE_COMMONS.NSTP111
             ]
@@ -982,10 +984,10 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.GE113, GE_COMMONS.GE114, GE_COMMONS.GE217,
                 { id: "Math 121", code: "Math 121", title: "Engineering Calculus 2", units: 3 },
-                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 3 },
-                { id: "BES 102", code: "BES 102", title: "Computer Aided Drafting", units: 3 },
+                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 4 },
+                { id: "BES 102", code: "BES 102", title: "Computer Aided Drafting", units: 1 },
                 { id: "SEP 121", code: "SEP 121", title: "Environmental and Sanitary Chemistry", units: 3 },
-                { id: "SEP 121L", code: "SEP 121L", title: "Environmental and Sanitary Chemistry Lab", units: 3 },
+                { id: "SEP 121L", code: "SEP 121L", title: "Environmental and Sanitary Chemistry Lab", units: 1 },
                 GE_COMMONS.PE122, GE_COMMONS.NSTP122
             ]
         },
@@ -993,19 +995,19 @@ export const CURRICULUMS = {
             name: "Second Year - 1st Semester",
             subjects: [
                 GE_COMMONS.GE216,
-                { id: "Nat Sci 3", code: "Nat Sci 3", title: "Engineering Geology", units: 3 },
+                { id: "Nat Sci 3", code: "Nat Sci 3", title: "Engineering Geology", units: 2 },
                 { id: "Math 211", code: "Math 211", title: "Differential Equations", units: 3 },
                 { id: "Math 212", code: "Math 212", title: "Engineering Data Analysis", units: 3 },
                 { id: "BES 103", code: "BES 103", title: "Computer Fundamentals and Programming", units: 3 },
                 { id: "BES 106", code: "BES 106", title: "Engineering Economics", units: 3 },
-                { id: "BES 115", code: "BES 115", title: "Mechanics of Rigid Bodies", units: 3 },
+                { id: "BES 115", code: "BES 115", title: "Mechanics of Rigid Bodies", units: 5 },
                 GE_COMMONS.PE213
             ]
         },
         {
             name: "Second Year - 2nd Semester",
             subjects: [
-                { id: "BES 105", code: "BES 105", title: "Mechanics of Deformable Bodies", units: 3 },
+                { id: "BES 105", code: "BES 105", title: "Mechanics of Deformable Bodies", units: 4 },
                 { id: "BES 107", code: "BES 107", title: "Methods of Research", units: 3 },
                 { id: "BES 112", code: "BES 112", title: "Environmental Science and Engineering", units: 3 },
                 { id: "CEC 221", code: "CEC 221", title: "Fundamentals of Surveying", units: 3 },
@@ -1020,7 +1022,7 @@ export const CURRICULUMS = {
             subjects: [
                 { id: "Math 311", code: "Math 311", title: "Numerical Solutions to SE Problems", units: 3 },
                 { id: "CEC 313", code: "CEC 313", title: "Geotechnical Engineering, Lecture", units: 3 },
-                { id: "CEC 313L", code: "CEC 313L", title: "Geotechnical Engineering, Lab", units: 3 },
+                { id: "CEC 313L", code: "CEC 313L", title: "Geotechnical Engineering, Lab", units: 1 },
                 { id: "CED 311", code: "CED 311", title: "Structural Theory", units: 3 },
                 { id: "SEP 311", code: "SEP 311", title: "Hydraulics lecture", units: 3 },
                 { id: "SEP 311L", code: "SEP 311L", title: "Hydraulics lab", units: 3 },
@@ -1072,9 +1074,9 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.GE111, GE_COMMONS.GE112, GE_COMMONS.GE215,
                 { id: "Math 111", code: "Math 111", title: "Engineering Calculus 1", units: 3 },
-                { id: "Nat Sci 4", code: "Nat Sci 4", title: "Quantitative Inorganic Chemistry", units: 3 },
+                { id: "Nat Sci 4", code: "Nat Sci 4", title: "Quantitative Inorganic Chemistry", units: 5 },
                 { id: "Geol 111", code: "Geol 111", title: "Principles of Geology", units: 3 },
-                { id: "PE 313", code: "PE 313", title: "Movement Enhancement", units: 2 },
+                GE_COMMONS.PE111,
                 GE_COMMONS.NSTP111
             ]
         },
@@ -1083,11 +1085,11 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.GE113,
                 { id: "GEn 112", code: "GEn 112", title: "General Surveying", units: 3 },
-                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 3 },
+                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 1 },
                 { id: "Math 121", code: "Math 121", title: "Engineering Calculus 2", units: 3 },
-                { id: "Nat Sci 5", code: "Nat Sci 5", title: "Physics", units: 3 },
-                { id: "Geol 12", code: "Geol 12", title: "Mineralogy", units: 3 },
-                { id: "Geol 121", code: "Geol 121", title: "Mineralogy Lab", units: 3 },
+                { id: "Nat Sci 5", code: "Nat Sci 5", title: "Physics", units: 5 },
+                { id: "Geol 121", code: "Geol 121", title: "Mineralogy", units: 3 },
+                { id: "Geol 121L", code: "Geol 121L", title: "Mineralogy Lab", units: 2 },
                 GE_COMMONS.PE122, GE_COMMONS.NSTP122
             ]
         },
@@ -1097,11 +1099,11 @@ export const CURRICULUMS = {
                 GE_COMMONS.GE216,
                 { id: "Math 213", code: "Math 213", title: "Elementary Statistics", units: 3 },
                 { id: "Geol 211", code: "Geol 211", title: "Structural Geology and Tectonics", units: 3 },
-                { id: "Geol 211L", code: "Geol 211L", title: "Structural Geology and Tectonics and Fieldwork", units: 3 },
+                { id: "Geol 211L", code: "Geol 211L", title: "Structural Geology and Tectonics and Fieldwork", units: 2 },
                 { id: "Geol 212", code: "Geol 212", title: "Petrology", units: 3 },
-                { id: "Geol 212L", code: "Geol 212L", title: "Petrology Lab", units: 3 },
+                { id: "Geol 212L", code: "Geol 212L", title: "Petrology Lab", units: 2 },
                 { id: "Geol 213", code: "Geol 213", title: "Optical Mineralogy", units: 3 },
-                { id: "Geol 213L", code: "Geol 213L", title: "Optical Mineralogy Lab", units: 3 },
+                { id: "Geol 213L", code: "Geol 213L", title: "Optical Mineralogy Lab", units: 2 },
                 GE_COMMONS.PE213
             ]
         },
@@ -1109,11 +1111,11 @@ export const CURRICULUMS = {
             name: "Second Year - 2nd Semester",
             subjects: [
                 GE_COMMONS.GE114, GE_COMMONS.GE217,
-                { id: "Nat Sci", code: "Nat Sci", title: "Analytical Chemistry", units: 3 },
+                { id: "Nat Sci 6", code: "Nat Sci 6", title: "Analytical Chemistry", units: 5 },
                 { id: "Geol 221", code: "Geol 221", title: "Geomorphology", units: 3 },
-                { id: "Geol 221L", code: "Geol 221L", title: "Geomorphology Lab", units: 3 },
+                { id: "Geol 221L", code: "Geol 221L", title: "Geomorphology Lab", units: 1 },
                 { id: "Geol 222", code: "Geol 222", title: "Stratigraphy and Historical Geology", units: 3 },
-                { id: "Geol 222L", code: "Geol 222L", title: "Stratigraphy and Historical Geology Lab", units: 3 },
+                { id: "Geol 222L", code: "Geol 222L", title: "Stratigraphy and Historical Geology Lab", units: 1 },
                 { id: "Geol 223", code: "Geol 223", title: "Paleontology", units: 3 },
                 GE_COMMONS.PE224
             ]
@@ -1123,7 +1125,7 @@ export const CURRICULUMS = {
             subjects: [
                 GE_COMMONS.EGE311, GE_COMMONS.GE319,
                 { id: "Geol 311", code: "Geol 311", title: "Geophysics", units: 3 },
-                { id: "Geol 311L", code: "Geol 311L", title: "Geophysics Lab", units: 3 },
+                { id: "Geol 311L", code: "Geol 311L", title: "Geophysics Lab", units: 1 },
                 { id: "Geol 312", code: "Geol 312", title: "Computer Application in Geology", units: 3 },
                 { id: "Geol 313", code: "Geol 313", title: "Geochemistry", units: 3 },
                 { id: "Nat Sci 8", code: "Nat Sci 8", title: "Principles of Biology", units: 3 },
@@ -1146,7 +1148,7 @@ export const CURRICULUMS = {
         {
             name: "Fourth Year - 1st Semester",
             subjects: [
-                { id: "Geol 411", code: "Geol 411", title: "Seminar in Geology", units: 3 },
+                { id: "Geol 411", code: "Geol 411", title: "Seminar in Geology", units: 1 },
                 { id: "Geol 412", code: "Geol 412", title: "Geohazard", units: 3 },
                 { id: "Geol 413", code: "Geol 413", title: "Geology Mining and Environmental Laws Energy Policies and Ethics", units: 3 },
                 { id: "Geol EL 3", code: "Geol EL 3", title: "Geology Elective 2", units: 3 },
@@ -1173,8 +1175,8 @@ export const CURRICULUMS = {
                 GE_COMMONS.GE111, GE_COMMONS.GE112,
                 { id: "ABE 111", code: "ABE 111", title: "Introduction to AB Engineering", units: 3 },
                 { id: "AC 111", code: "AC 111", title: "Principles of Crop Science", units: 3 },
-                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 3 },
-                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 3 },
+                { id: "BES 101", code: "BES 101", title: "Engineering Drawing and Plans", units: 1 },
+                { id: "Nat Sci 1", code: "Nat Sci 1", title: "Chemistry for Engineers", units: 4 },
                 { id: "Math 111", code: "Math 111", title: "Engineering Calculus 1", units: 3 },
                 GE_COMMONS.PE111, GE_COMMONS.NSTP111
             ]
@@ -1186,8 +1188,8 @@ export const CURRICULUMS = {
                 { id: "Math 121", code: "Math 121", title: "Engineering Calculus 2", units: 3 },
                 { id: "AC 122", code: "AC 122", title: "Principles of Soil Science", units: 3 },
                 { id: "AC 123", code: "AC 123", title: "Principles of Animal Science", units: 3 },
-                { id: "BES 102", code: "BES 102", title: "Computer Aided Drafting", units: 3 },
-                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 3 },
+                { id: "BES 102", code: "BES 102", title: "Computer Aided Drafting", units: 1 },
+                { id: "Nat Sci 2", code: "Nat Sci 2", title: "Physics for Engineers", units: 4 },
                 GE_COMMONS.PE122, GE_COMMONS.NSTP122
             ]
         },
@@ -1424,14 +1426,24 @@ export const CURRICULUMS = {
             ]
         },
         {
-            name: "Summer & Fourth Year",
+            name: "Summer",
             subjects: [
-                { id: "STAT 331", code: "STAT 331", title: "On the Job Training", units: 3 },
+                { id: "STAT 331", code: "STAT 331", title: "On the Job Training", units: 3 }
+            ]
+        },
+        {
+            name: "Fourth Year - 1st Semester",
+            subjects: [
                 { id: "ELECT 6", code: "ELECT 6", title: "Stat/Math/Computing Elective", units: 3 },
                 { id: "STAT 411", code: "STAT 411", title: "Experimental Designs", units: 3 },
                 { id: "STAT 412", code: "STAT 412", title: "Time Series Analysis", units: 3 },
                 { id: "STAT 413", code: "STAT 413", title: "Multivariate Analysis", units: 3 },
-                { id: "STAT RES 400", code: "STAT RES 400", title: "Thesis", units: 3 },
+                { id: "STAT RES 400", code: "STAT RES 400", title: "Thesis", units: 3 }
+            ]
+        },
+        {
+            name: "Fourth Year - 2nd Semester",
+            subjects: [
                 { id: "ELECT 7", code: "ELECT 7", title: "Stat/Math/Computing Elective", units: 3 },
                 { id: "STAT 421", code: "STAT 421", title: "Categorical Data Analysis", units: 3 },
                 { id: "STAT 422", code: "STAT 422", title: "Statistical Communication and Consulting", units: 3 },
@@ -1445,8 +1457,8 @@ export const CURRICULUMS = {
             name: "First Year - 1st Semester",
             subjects: [
                 GE_COMMONS.GE113, GE_COMMONS.GE114,
-                { id: "Bio 111", code: "Bio 111", title: "General Botany", units: 3 },
-                { id: "Bio 112", code: "Bio 112", title: "General Zoology", units: 3 },
+                { id: "Bio 111", code: "Bio 111", title: "General Botany", units: 5 },
+                { id: "Bio 112", code: "Bio 112", title: "General Zoology", units: 5 },
                 GE_COMMONS.PE111, GE_COMMONS.NSTP111
             ]
         },
@@ -1454,9 +1466,9 @@ export const CURRICULUMS = {
             name: "First Year - 2nd Semester",
             subjects: [
                 GE_COMMONS.GE111, GE_COMMONS.GE112,
-                { id: "Bio 121", code: "Bio 121", title: "Systematics", units: 3 },
-                { id: "Bio 122", code: "Bio 122", title: "Genetics", units: 3 },
-                { id: "Bio 123", code: "Bio 123", title: "Organic Molecules", units: 3 },
+                { id: "Bio 121", code: "Bio 121", title: "Systematics", units: 5 },
+                { id: "Bio 122", code: "Bio 122", title: "Genetics", units: 5 },
+                { id: "Bio 123", code: "Bio 123", title: "Organic Molecules", units: 5 },
                 GE_COMMONS.PE122, GE_COMMONS.NSTP122
             ]
         },
@@ -1464,9 +1476,9 @@ export const CURRICULUMS = {
             name: "Second Year - 1st Semester",
             subjects: [
                 GE_COMMONS.GE215, GE_COMMONS.GE216,
-                { id: "Bio 211", code: "Bio 211", title: "Microbiology", units: 3 },
-                { id: "Bio 212", code: "Bio 212", title: "General Ecology", units: 3 },
-                { id: "Bio 213", code: "Bio 213", title: "Analytical Methods for Bio.", units: 3 },
+                { id: "Bio 211", code: "Bio 211", title: "Microbiology", units: 5 },
+                { id: "Bio 212", code: "Bio 212", title: "General Ecology", units: 5 },
+                { id: "Bio 213", code: "Bio 213", title: "Analytical Methods for Bio.", units: 5 },
                 GE_COMMONS.PE213
             ]
         },
@@ -1474,8 +1486,8 @@ export const CURRICULUMS = {
             name: "Second Year - 2nd Semester",
             subjects: [
                 GE_COMMONS.GE217, GE_COMMONS.GE218,
-                { id: "Bio 221", code: "Bio 221", title: "Biomolecules", units: 3 },
-                { id: "Bio 222", code: "Bio 222", title: "Developmental Biology", units: 3 },
+                { id: "Bio 221", code: "Bio 221", title: "Biomolecules", units: 5 },
+                { id: "Bio 222", code: "Bio 222", title: "Developmental Biology", units: 5 },
                 { id: "Bio 223", code: "Bio 223", title: "Statistical Biology", units: 3 },
                 GE_COMMONS.PE224
             ]
@@ -1483,35 +1495,45 @@ export const CURRICULUMS = {
         {
             name: "Third Year - 1st Semester",
             subjects: [
-                { id: "LGL 311", code: "LGL 311", title: "General Education Elective 1", units: 3 },
+                GE_COMMONS.EGE311,
                 GE_COMMONS.GE319,
-                { id: "Bio 311", code: "Bio 311", title: "Cell & Molecular Biology", units: 3 },
-                { id: "Bio 312", code: "Bio 312", title: "Invertebrate Zoology", units: 3 },
-                { id: "Bio 411", code: "Bio 411", title: "General Physiology", units: 3 }
+                { id: "Bio 311", code: "Bio 311", title: "Cell & Molecular Biology", units: 5 },
+                { id: "Bio 312", code: "Bio 312", title: "Invertebrate Zoology", units: 5 },
+                { id: "Bio 411", code: "Bio 411", title: "General Physiology", units: 5 }
             ]
         },
         {
             name: "Third Year - 2nd Semester",
             subjects: [
-                { id: "LGL 312", code: "LGL 312", title: "General Education Elective 2", units: 3 },
+                GE_COMMONS.EGE312,
                 GE_COMMONS.EGE313,
-                { id: "Bio 321", code: "Bio 321", title: "Biophysics", units: 3 },
-                { id: "AnBio 322", code: "AnBio 322", title: "Parasitology", units: 3 },
+                { id: "Bio 321", code: "Bio 321", title: "Biophysics", units: 5 },
+                { id: "AnBio 322", code: "AnBio 322", title: "Parasitology", units: 5 },
                 { id: "Bio Res 400", code: "Bio Res 400", title: "Thesis", units: 3 }
             ]
         },
         {
-            name: "Summer & Fourth Year",
+            name: "Summer",
             subjects: [
-                { id: "Bio 331", code: "Bio 331", title: "Apprenticeship", units: 3 },
-                { id: "AnBio 412", code: "AnBio 412", title: "Comparative Vert. Anatomy", units: 3 },
-                { id: "AnBio 413", code: "AnBio 413", title: "Developmental Zoology", units: 3 },
-                { id: "Bio 414", code: "Bio 414", title: "Population Ecology", units: 3 },
+                { id: "Bio 331", code: "Bio 331", title: "Apprenticeship", units: 3 }
+            ]
+        },
+        {
+            name: "Fourth Year - 1st Semester",
+            subjects: [
+                { id: "AnBio 412", code: "AnBio 412", title: "Comparative Vert. Anatomy", units: 5 },
+                { id: "AnBio 413", code: "AnBio 413", title: "Developmental Zoology", units: 5 },
+                { id: "Bio 414", code: "Bio 414", title: "Population Ecology", units: 5 },
                 { id: "Bio 415", code: "Bio 415", title: "Free Elective 1", units: 3 },
-                { id: "Bio Res 400_2", code: "Bio Res 400", title: "Thesis", units: 3 },
-                { id: "Bio 421", code: "Bio 421", title: "Community Ecology", units: 3 },
+                { id: "Bio Res 400_2", code: "Bio Res 400", title: "Thesis", units: 3 }
+            ]
+        },
+        {
+            name: "Fourth Year - 2nd Semester",
+            subjects: [
+                { id: "Bio 421", code: "Bio 421", title: "Community Ecology", units: 5 },
                 { id: "Bio 422", code: "Bio 422", title: "Evolutionary Biology", units: 3 },
-                { id: "AnBio 423", code: "AnBio 423", title: "Animal Physiology", units: 3 },
+                { id: "AnBio 423", code: "AnBio 423", title: "Animal Physiology", units: 5 },
                 { id: "Bio 424", code: "Bio 424", title: "Free Elective 2", units: 3 },
                 { id: "Bio Res 400_3", code: "Bio Res 400", title: "Thesis", units: 3 }
             ]
@@ -1522,8 +1544,8 @@ export const CURRICULUMS = {
             name: "First Year - 1st Semester",
             subjects: [
                 GE_COMMONS.GE113, GE_COMMONS.GE114,
-                { id: "Bio 111", code: "Bio 111", title: "General Botany", units: 3 },
-                { id: "Bio 112", code: "Bio 112", title: "General Zoology", units: 3 },
+                { id: "Bio 111", code: "Bio 111", title: "General Botany", units: 5 },
+                { id: "Bio 112", code: "Bio 112", title: "General Zoology", units: 5 },
                 GE_COMMONS.PE111, GE_COMMONS.NSTP111
             ]
         },
@@ -1531,9 +1553,9 @@ export const CURRICULUMS = {
             name: "First Year - 2nd Semester",
             subjects: [
                 GE_COMMONS.GE111, GE_COMMONS.GE112,
-                { id: "Bio 121", code: "Bio 121", title: "Systematics", units: 3 },
-                { id: "Bio 122", code: "Bio 122", title: "Genetics", units: 3 },
-                { id: "Bio 123", code: "Bio 123", title: "Organic Molecules", units: 3 },
+                { id: "Bio 121", code: "Bio 121", title: "Systematics", units: 5 },
+                { id: "Bio 122", code: "Bio 122", title: "Genetics", units: 5 },
+                { id: "Bio 123", code: "Bio 123", title: "Organic Molecules", units: 5 },
                 GE_COMMONS.PE122, GE_COMMONS.NSTP122
             ]
         },
@@ -1541,9 +1563,9 @@ export const CURRICULUMS = {
             name: "Second Year - 1st Semester",
             subjects: [
                 GE_COMMONS.GE215, GE_COMMONS.GE216,
-                { id: "Bio 211", code: "Bio 211", title: "Microbiology", units: 3 },
-                { id: "Bio 212", code: "Bio 212", title: "General Ecology", units: 3 },
-                { id: "Bio 213", code: "Bio 213", title: "Analytical Methods for Bio.", units: 3 },
+                { id: "Bio 211", code: "Bio 211", title: "Microbiology", units: 5 },
+                { id: "Bio 212", code: "Bio 212", title: "General Ecology", units: 5 },
+                { id: "Bio 213", code: "Bio 213", title: "Analytical Methods for Bio.", units: 5 },
                 GE_COMMONS.PE213
             ]
         },
@@ -1551,8 +1573,8 @@ export const CURRICULUMS = {
             name: "Second Year - 2nd Semester",
             subjects: [
                 GE_COMMONS.GE217, GE_COMMONS.GE218,
-                { id: "Bio 221", code: "Bio 221", title: "Biomolecules", units: 3 },
-                { id: "Bio 222", code: "Bio 222", title: "Developmental Biology", units: 3 },
+                { id: "Bio 221", code: "Bio 221", title: "Biomolecules", units: 5 },
+                { id: "Bio 222", code: "Bio 222", title: "Developmental Biology", units: 5 },
                 { id: "Bio 223", code: "Bio 223", title: "Statistical Biology", units: 3 },
                 GE_COMMONS.PE224
             ]
@@ -1561,33 +1583,43 @@ export const CURRICULUMS = {
             name: "Third Year - 1st Semester",
             subjects: [
                 GE_COMMONS.EGE311, GE_COMMONS.GE319,
-                { id: "Bio 311", code: "Bio 311", title: "Cell & Molecular Biology", units: 3 },
-                { id: "PltBio 312", code: "PltBio 312", title: "Plant Morphology & Anatomy", units: 3 },
-                { id: "Bio 411", code: "Bio 411", title: "General Physiology", units: 3 }
+                { id: "Bio 311", code: "Bio 311", title: "Cell & Molecular Biology", units: 5 },
+                { id: "PltBio 312", code: "PltBio 312", title: "Plant Morphology & Anatomy", units: 5 },
+                { id: "Bio 411", code: "Bio 411", title: "General Physiology", units: 5 }
             ]
         },
         {
             name: "Third Year - 2nd Semester",
             subjects: [
                 GE_COMMONS.EGE312,
-                { id: "LGL 313", code: "LGL 313", title: "General Education Elective 3", units: 3 },
-                { id: "Bio 321", code: "Bio 321", title: "Biophysics", units: 3 },
-                { id: "PltBio 322", code: "PltBio 322", title: "Taxonomy of Lower Vascular Plants", units: 3 },
+                GE_COMMONS.EGE313,
+                { id: "Bio 321", code: "Bio 321", title: "Biophysics", units: 5 },
+                { id: "PltBio 322", code: "PltBio 322", title: "Taxonomy of Lower Vascular Plants", units: 5 },
                 { id: "Bio Res 400", code: "Bio Res 400", title: "Thesis", units: 3 }
             ]
         },
         {
-            name: "Summer & Fourth Year",
+            name: "Summer",
             subjects: [
-                { id: "Bio 331", code: "Bio 331", title: "Apprenticeship", units: 3 },
-                { id: "PltBio 412", code: "PltBio 412", title: "Economic Botany", units: 3 },
-                { id: "PltBio 413", code: "PltBio 413", title: "Taxonomy of Higher Vascular Plants", units: 3 },
-                { id: "Bio 414", code: "Bio 414", title: "Population Ecology", units: 3 },
+                { id: "Bio 331", code: "Bio 331", title: "Apprenticeship", units: 3 }
+            ]
+        },
+        {
+            name: "Fourth Year - 1st Semester",
+            subjects: [
+                { id: "PltBio 412", code: "PltBio 412", title: "Economic Botany", units: 5 },
+                { id: "PltBio 413", code: "PltBio 413", title: "Taxonomy of Higher Vascular Plants", units: 5 },
+                { id: "Bio 414", code: "Bio 414", title: "Population Ecology", units: 5 },
                 { id: "Bio 415", code: "Bio 415", title: "Free Elective 1", units: 3 },
-                { id: "Bio Res 400_2", code: "Bio Res 400", title: "Thesis", units: 3 },
-                { id: "Bio 421", code: "Bio 421", title: "Community Ecology", units: 3 },
+                { id: "Bio Res 400_2", code: "Bio Res 400", title: "Thesis", units: 3 }
+            ]
+        },
+        {
+            name: "Fourth Year - 2nd Semester",
+            subjects: [
+                { id: "Bio 421", code: "Bio 421", title: "Community Ecology", units: 5 },
                 { id: "Bio 422", code: "Bio 422", title: "Evolutionary Biology", units: 3 },
-                { id: "PltBio 423", code: "PltBio 423", title: "Plant Physiology", units: 3 },
+                { id: "PltBio 423", code: "PltBio 423", title: "Plant Physiology", units: 5 },
                 { id: "Bio 424", code: "Bio 424", title: "Free Elective 2", units: 3 },
                 { id: "Bio Res 400_3", code: "Bio Res 400", title: "Thesis", units: 3 }
             ]
@@ -1769,6 +1801,7 @@ export const CURRICULUMS = {
             ]
         }
     ],
+    ...EXTRA_CURRICULUMS,
     "Custom (Manual Input)": [
         {
             name: "Semester 1",
@@ -1777,5 +1810,14 @@ export const CURRICULUMS = {
     ]
 };
 
+// Wire curriculum aliases (e.g. Tagum BSIT-IS, Malabog BSAB / BS Entrep)
+CAMPUS_CATALOG.forEach((col) => {
+    col.programs.forEach((prog) => {
+        if (prog.curriculumAlias && CURRICULUMS[prog.curriculumAlias] && !CURRICULUMS[prog.name]) {
+            CURRICULUMS[prog.name] = CURRICULUMS[prog.curriculumAlias];
+        }
+    });
+});
+
 // For backward compatibility or default view
-export const TERMS = CURRICULUMS["BS Computer Science (Data Science)"];
+export const TERMS = CURRICULUMS["BS in Computer Science (Specialization: Data Science)"];
