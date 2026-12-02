@@ -149,6 +149,7 @@ export function calculateTermGWA({
     totalUnits,
     totalWeightedGrades,
     totalEnrolledUnits,
+    prescribedLoad,
     droppedCount,
     gwa,
     honorStatus,

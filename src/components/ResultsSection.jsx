@@ -189,7 +189,7 @@ export default function ResultsSection({
                     <div className="dq-reasons">
                       {!calculatedResult.isFullLoad && <span>• Underloaded (Min 18 units)</span>}
                       {calculatedResult.droppedCount > 0 && (
-                        <span>• Dropped subject(s) detected (DRP)</span>
+                        <span>• Dropped / Authorized Withdrawal (AW/DRP) detected</span>
                       )}
                       {calculatedResult.hasFailingGrade && (
                         <span>• Failing Grade detected (Above 3.0)</span>

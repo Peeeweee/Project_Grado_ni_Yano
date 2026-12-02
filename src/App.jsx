@@ -828,6 +828,8 @@ function App() {
           droppedSubjects={droppedSubjects}
           affectedSubjects={affectedSubjects}
           replacementSubjects={replacementSubjects}
+          enrolledUnits={calculationDetails.totalEnrolledUnits}
+          prescribedLoad={calculationDetails.prescribedLoad}
           isAddingSubject={isAddingSubject}
           newSubject={newSubject}
           onGradeChange={handleGradeChange}

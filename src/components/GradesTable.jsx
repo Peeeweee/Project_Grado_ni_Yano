@@ -9,6 +9,8 @@ export default function GradesTable({
   droppedSubjects = [],
   affectedSubjects = [],
   replacementSubjects = { eligible: [], unavailable: [] },
+  enrolledUnits = 0,
+  prescribedLoad = 0,
   isAddingSubject,
   newSubject,
   onGradeChange,
@@ -207,8 +209,8 @@ export default function GradesTable({
                         className={`status-toggle-pill ${isDropped ? 'is-dropped' : 'is-enrolled'}`}
                         title={
                           isDropped
-                            ? 'Click to restore this subject'
-                            : 'Click to drop this subject (DRP)'
+                            ? 'Official drop (AW/DRP) — excluded from GWA. Click to restore.'
+                            : 'Click to drop this subject (AW/DRP)'
                         }
                         onClick={() => handleToggleDropClick(sub.id, isDropped)}
                       >
@@ -244,10 +246,10 @@ export default function GradesTable({
                         {eligibleList.length === 0 ? (
                           <div className="replacement-collapsed-bar is-empty">
                             <span>
-                              No eligible replacement subjects available for{' '}
-                              <strong>{sub.code}</strong> under your current year standing (only
-                              same-year upcoming subjects and EGE electives with met prerequisites
-                              are allowed).
+                              No eligible same-semester replacement subjects available for{' '}
+                              <strong>{sub.code}</strong> under USeP year-standing rules (higher-year
+                              majors are restricted; only same-semester EGE electives with met
+                              prerequisites can be added during the Adding/Changing period).
                             </span>
                           </div>
                         ) : isInlineExpanded ? (
@@ -255,6 +257,15 @@ export default function GradesTable({
                             <div className="replacement-header">
                               <span>Eligible Replacement Subjects (Irregular Load)</span>
                               <div className="replacement-header-actions">
+                                {prescribedLoad > 0 && (
+                                  <span
+                                    className={`replacement-load-pill ${
+                                      enrolledUnits >= prescribedLoad ? 'is-full' : ''
+                                    }`}
+                                  >
+                                    Load: {enrolledUnits}/{prescribedLoad}u
+                                  </span>
+                                )}
                                 <span className="replacement-count">
                                   {eligibleList.length} available
                                 </span>
@@ -268,47 +279,54 @@ export default function GradesTable({
                               </div>
                             </div>
                             <p className="replacement-note">
-                              Replacement options for dropped <strong>{sub.code}</strong>. Only
-                              same-year upcoming subjects and General Education Electives (EGE)
-                              with met prerequisites can be added:
+                              Same-semester EGE electives eligible to replace dropped{' '}
+                              <strong>{sub.code}</strong> (prerequisites met):
                             </p>
                             <div className="replacement-grid">
-                              {visibleReplacements.map((rep) => (
-                                <div key={`${rep.fromTerm}-${rep.id}`} className="replacement-card">
-                                  <div className="replacement-info">
-                                    <div className="replacement-top">
+                              {visibleReplacements.map((rep) => {
+                                const wouldOverload =
+                                  prescribedLoad > 0 &&
+                                  enrolledUnits + (Number(rep.units) || 0) > prescribedLoad;
+                                return (
+                                  <div key={`${rep.fromTerm}-${rep.id}`} className="replacement-card">
+                                    <div className="replacement-info">
+                                      <div className="replacement-top">
+                                        <button
+                                          type="button"
+                                          className="course-link-btn replacement-code-btn"
+                                          onClick={() =>
+                                            onInspectCourse && onInspectCourse(rep.code, rep)
+                                          }
+                                        >
+                                          <strong>{rep.code}</strong>
+                                        </button>
+                                        <span className="replacement-units">{rep.units}u</span>
+                                        <span className="replacement-tag">{rep.tag}</span>
+                                        {wouldOverload && (
+                                          <span className="replacement-overload-tag">Overload</span>
+                                        )}
+                                      </div>
                                       <button
                                         type="button"
-                                        className="course-link-btn replacement-code-btn"
+                                        className="course-link-btn replacement-title"
                                         onClick={() =>
                                           onInspectCourse && onInspectCourse(rep.code, rep)
                                         }
                                       >
-                                        <strong>{rep.code}</strong>
+                                        {rep.title}
                                       </button>
-                                      <span className="replacement-units">{rep.units}u</span>
-                                      <span className="replacement-tag">{rep.tag}</span>
+                                      <div className="replacement-term">From: {rep.fromTerm}</div>
                                     </div>
                                     <button
                                       type="button"
-                                      className="course-link-btn replacement-title"
-                                      onClick={() =>
-                                        onInspectCourse && onInspectCourse(rep.code, rep)
-                                      }
+                                      className="replacement-add-btn"
+                                      onClick={() => onAddCurriculumSubject(rep)}
                                     >
-                                      {rep.title}
+                                      + Add
                                     </button>
-                                    <div className="replacement-term">From: {rep.fromTerm}</div>
                                   </div>
-                                  <button
-                                    type="button"
-                                    className="replacement-add-btn"
-                                    onClick={() => onAddCurriculumSubject(rep)}
-                                  >
-                                    + Add
-                                  </button>
-                                </div>
-                              ))}
+                                );
+                              })}
                             </div>
                             {eligibleList.length > 4 && (
                               <button
@@ -321,6 +339,12 @@ export default function GradesTable({
                                   : `View all ${eligibleList.length} eligible subjects`}
                               </button>
                             )}
+                            <p className="replacement-policy-note">
+                              USeP Policy: Adding/replacing subjects is only permitted during the
+                              official Adding/Changing period with Adviser &amp; Dean approval.
+                              Official drops (AW/DRP) on or before midterms are excluded from GWA
+                              but disqualify from Dean&apos;s List for the semester.
+                            </p>
                           </div>
                         ) : (
                           <div className="replacement-collapsed-bar">

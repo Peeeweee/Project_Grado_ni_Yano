@@ -273,6 +273,18 @@ export function getAffectedSubjects(flaggedCodes, allTerms) {
 }
 
 /**
+ * Determines the semester offering type of a term ('1st' | '2nd' | 'off').
+ * Used to enforce USeP's semester-offering rule (1st Sem subjects are only offered
+ * in 1st Sem, 2nd Sem subjects only in 2nd Sem).
+ */
+export function getTermSemester(termName) {
+  const name = String(termName || '');
+  if (/1st\s+sem|semester\s*1\b/i.test(name)) return '1st';
+  if (/2nd\s+sem|semester\s*2\b/i.test(name)) return '2nd';
+  return 'off';
+}
+
+/**
  * Determines the academic year level (1..4) of a curriculum term.
  * Handles explicit year names, Off Semester 1/2/3, and Summer terms.
  */
@@ -344,6 +356,7 @@ export function getReplacementSubjects({
     currentTermIndex,
     allTerms
   );
+  const currentSem = getTermSemester(allTerms[currentTermIndex]?.name);
 
   // Treat subjects from earlier semesters as completed (unless flagged)
   const completedSet = new Set();
@@ -364,7 +377,14 @@ export function getReplacementSubjects({
     // Earlier terms (< currentTermIndex) are already completed; only suggest upcoming terms
     if (idx <= currentTermIndex) return;
     const termYear = getTermYearLevel(term.name, idx, allTerms);
+    const termSem = getTermSemester(term.name);
     const isHigherYear = termYear > currentYear;
+
+    // USeP semester-offering rule: 1st Sem students only see 1st Sem offerings,
+    // 2nd Sem students only see 2nd Sem offerings, and Off/Summer terms never pull regular sem majors
+    const semMismatch =
+      (currentSem !== 'off' && termSem !== currentSem) ||
+      (currentSem === 'off' && termSem !== 'off');
 
     (term.subjects || []).forEach((sub) => {
       const norm = normalizeCode(sub.code);
@@ -379,6 +399,15 @@ export function getReplacementSubjects({
           ...sub,
           fromTerm: term.name,
           missing: ['Practicum/Thesis standing required'],
+        });
+        return;
+      }
+
+      if (semMismatch) {
+        unavailable.push({
+          ...sub,
+          fromTerm: term.name,
+          missing: [`Offered in ${termSem === '1st' ? '1st Semester' : termSem === '2nd' ? '2nd Semester' : 'Summer / Off Semester'}`],
         });
         return;
       }
