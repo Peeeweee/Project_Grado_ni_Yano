@@ -2984,6 +2984,13 @@ select.grade-input {
   color: #166534;
 }
 
+.replacement-collapsed-bar.is-empty {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  border-left-color: #94a3b8;
+  color: #475569;
+}
+
 @media (max-width: 768px) {
   .grades-table tbody tr.replacement-inline-row {
     display: block !important;

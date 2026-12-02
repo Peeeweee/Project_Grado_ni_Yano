@@ -238,10 +238,19 @@ export default function GradesTable({
                   </tr>
 
                   {/* Inline Eligible Replacement Subjects directly below the dropped subject */}
-                  {isDropped && eligibleList.length > 0 && (
+                  {isDropped && (
                     <tr className="replacement-inline-row">
                       <td colSpan="7" className="replacement-inline-cell">
-                        {isInlineExpanded ? (
+                        {eligibleList.length === 0 ? (
+                          <div className="replacement-collapsed-bar is-empty">
+                            <span>
+                              No eligible replacement subjects available for{' '}
+                              <strong>{sub.code}</strong> under your current year standing (only
+                              same-year upcoming subjects and EGE electives with met prerequisites
+                              are allowed).
+                            </span>
+                          </div>
+                        ) : isInlineExpanded ? (
                           <div className="replacement-panel replacement-panel-inline animate-fade-in">
                             <div className="replacement-header">
                               <span>Eligible Replacement Subjects (Irregular Load)</span>
@@ -259,9 +268,9 @@ export default function GradesTable({
                               </div>
                             </div>
                             <p className="replacement-note">
-                              Replacement options for dropped <strong>{sub.code}</strong>. These
-                              curriculum subjects have all prerequisites met (or no prerequisites)
-                              and can be added to your current load:
+                              Replacement options for dropped <strong>{sub.code}</strong>. Only
+                              same-year upcoming subjects and General Education Electives (EGE)
+                              with met prerequisites can be added:
                             </p>
                             <div className="replacement-grid">
                               {visibleReplacements.map((rep) => (

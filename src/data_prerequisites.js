@@ -273,12 +273,59 @@ export function getAffectedSubjects(flaggedCodes, allTerms) {
 }
 
 /**
- * Computes eligible replacement subjects an irregular student can add from other
- * semesters in their curriculum, based on official USeP prerequisites:
+ * Determines the academic year level (1..4) of a curriculum term.
+ * Handles explicit year names, Off Semester 1/2/3, and Summer terms.
+ */
+export function getTermYearLevel(termName, termIndex = 0, allTerms = []) {
+  const name = String(termName || '');
+  if (/first\s+year|off\s+semester\s*1\b/i.test(name)) return 1;
+  if (/second\s+year|off\s+semester\s*2\b/i.test(name)) return 2;
+  if (/third\s+year|off\s+semester\s*3\b/i.test(name)) return 3;
+  if (/fourth\s+year/i.test(name)) return 4;
+
+  // For Summer / Off Semester without an explicit year label, inherit from nearest preceding term
+  if (Array.isArray(allTerms) && termIndex > 0) {
+    for (let i = termIndex - 1; i >= 0; i--) {
+      const prevName = String(allTerms[i]?.name || '');
+      if (/first\s+year|off\s+semester\s*1\b/i.test(prevName)) return 1;
+      if (/second\s+year|off\s+semester\s*2\b/i.test(prevName)) return 2;
+      if (/third\s+year|off\s+semester\s*3\b/i.test(prevName)) return 3;
+      if (/fourth\s+year/i.test(prevName)) return 4;
+    }
+  }
+
+  return Math.floor(termIndex / 2) + 1;
+}
+
+/**
+ * Returns true if a subject is a General Education Elective (EGE),
+ * which USeP allows students to advance even from higher year levels.
+ */
+export function isEgeSubject(sub) {
+  const norm = normalizeCode(sub?.code);
+  const title = String(sub?.title || '');
+  return /^EGE\b/i.test(norm) || /general\s+education\s+elective/i.test(title);
+}
+
+/**
+ * Returns true for terminal/fieldwork subjects (Practicum, OJT, Internship,
+ * Apprenticeship, Thesis, Capstone) that cannot be used as irregular replacements.
+ */
+export function isCapstoneOrPracticum(sub) {
+  const text = `${sub?.code || ''} ${sub?.title || ''}`;
+  return /\b(practicum|ojt|on[- ]the[- ]job|internship|apprenticeship|thesis|capstone|library\s+practice)\b/i.test(
+    text
+  );
+}
+
+/**
+ * Computes eligible replacement subjects an irregular student can add from
+ * upcoming semesters in their curriculum, following USeP rules:
  * - Subjects from earlier semesters (< currentTermIndex) are treated as completed.
  * - Subjects dropped (DRP) or failed (5.00) in the current term cannot satisfy prerequisites.
- * - Subjects with no prerequisites (e.g., GE/Electives) or whose prerequisites are already
- *   completed are marked eligible to take/advance.
+ * - Students cannot add subjects from higher year levels EXCEPT General Education Electives (EGE).
+ * - Within the same year level (or for higher-year EGE subjects), all prerequisites/co-requisites
+ *   must be met.
  */
 export function getReplacementSubjects({
   allTerms,
@@ -292,6 +339,11 @@ export function getReplacementSubjects({
 
   const flaggedSet = new Set(flaggedCodes.map(normalizeCode).filter(Boolean));
   const currentSet = new Set(currentSubjects.map((s) => normalizeCode(s.code)));
+  const currentYear = getTermYearLevel(
+    allTerms[currentTermIndex]?.name,
+    currentTermIndex,
+    allTerms
+  );
 
   // Treat subjects from earlier semesters as completed (unless flagged)
   const completedSet = new Set();
@@ -311,10 +363,35 @@ export function getReplacementSubjects({
   allTerms.forEach((term, idx) => {
     // Earlier terms (< currentTermIndex) are already completed; only suggest upcoming terms
     if (idx <= currentTermIndex) return;
+    const termYear = getTermYearLevel(term.name, idx, allTerms);
+    const isHigherYear = termYear > currentYear;
+
     (term.subjects || []).forEach((sub) => {
       const norm = normalizeCode(sub.code);
       if (currentSet.has(norm) || seenCodes.has(norm)) return;
       seenCodes.add(norm);
+
+      const isEge = isEgeSubject(sub);
+
+      // Terminal/fieldwork courses (Practicum, OJT, Thesis, Capstone) are never replacement electives
+      if (isCapstoneOrPracticum(sub)) {
+        unavailable.push({
+          ...sub,
+          fromTerm: term.name,
+          missing: ['Practicum/Thesis standing required'],
+        });
+        return;
+      }
+
+      // USeP rule: higher-year subjects cannot be added unless they are EGE
+      if (isHigherYear && !isEge) {
+        unavailable.push({
+          ...sub,
+          fromTerm: term.name,
+          missing: [`Year ${termYear} standing required`],
+        });
+        return;
+      }
 
       const { prerequisites, corequisites } = getSubjectRequisites(sub.code);
       const missingPre = prerequisites.filter((req) => !completedSet.has(req) || flaggedSet.has(req));
@@ -326,7 +403,11 @@ export function getReplacementSubjects({
         eligible.push({
           ...sub,
           fromTerm: term.name,
-          tag: prerequisites.length === 0 ? 'No Pre-req' : 'Pre-req Met',
+          tag: isEge
+            ? 'EGE Elective'
+            : prerequisites.length === 0
+              ? 'No Pre-req'
+              : 'Pre-req Met',
         });
       } else {
         unavailable.push({
