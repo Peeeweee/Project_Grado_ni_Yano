@@ -1,3 +1,22 @@
+function LaurelBranch({ className = '' }) {
+  return (
+    <svg className={`honor-laurel ${className}`} viewBox="0 0 60 120" fill="currentColor" aria-hidden="true">
+      <path d="M45 10 C30 30 25 60 30 110 C28 110 15 80 20 45 C25 20 40 12 45 10 Z" opacity="0.18" />
+      <path d="M32 15 C20 12 15 22 24 28 C28 25 31 20 32 15 Z" />
+      <path d="M28 35 C15 35 12 47 22 51 C25 47 27 41 28 35 Z" />
+      <path d="M26 55 C13 58 14 70 24 70 C26 65 27 60 26 55 Z" />
+      <path d="M28 75 C16 80 20 91 29 88 C29 82 29 78 28 75 Z" />
+      <path d="M34 95 C25 102 32 112 38 106 C37 101 35 97 34 95 Z" />
+    </svg>
+  );
+}
+
+function getHonorVariant(status) {
+  if (status === 'University Scholar') return 'tier-gold';
+  if (status === 'College Scholar') return 'tier-silver';
+  return 'tier-crimson';
+}
+
 export default function ResultsSection({
   termName,
   showCalculation,
@@ -176,16 +195,50 @@ export default function ResultsSection({
               <div className="honors-container">
                 {calculatedResult.honorStatus &&
                 calculatedResult.honorStatus !== 'Not Qualified' ? (
-                  <div className="honor-badge animate-pop">
+                  <div
+                    className={`honor-badge ${getHonorVariant(calculatedResult.honorStatus)} animate-pop`}
+                  >
+                    <LaurelBranch className="left" />
                     <div className="honor-texts">
+                      <svg
+                        className="honor-star"
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+                      </svg>
                       <span className="honor-title">{calculatedResult.honorStatus}</span>
                       <span className="honor-subtitle">OFFICIAL DEAN&apos;S LISTER</span>
                     </div>
+                    <LaurelBranch className="right" />
                   </div>
                 ) : (
                   <div className="honor-disqualified animate-pop">
-                    <span className="dq-label">HONOR STATUS</span>
-                    <span className="dq-value">NOT DEAN&apos;S LIST</span>
+                    <div className="dq-head">
+                      <span className="dq-emblem" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="18"
+                          height="18"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.1"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                          <line x1="12" y1="8" x2="12" y2="12" />
+                          <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                      </span>
+                      <div className="dq-titles">
+                        <span className="dq-label">HONOR STATUS</span>
+                        <span className="dq-value">NOT DEAN&apos;S LIST</span>
+                      </div>
+                    </div>
                     <div className="dq-reasons">
                       {!calculatedResult.isFullLoad && <span>• Underloaded (Min 18 units)</span>}
                       {calculatedResult.droppedCount > 0 && (
