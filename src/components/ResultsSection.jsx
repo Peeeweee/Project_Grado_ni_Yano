@@ -99,7 +99,6 @@ export default function ResultsSection({
         {apiConnected && (
           <div className="computation-card" style={{ marginTop: '1.5rem' }}>
             <div className="card-header">
-              <span className="card-icon">☁️</span>
               <h3>Saved Cloud GWA History</h3>
             </div>
             {savedRecords.length > 0 ? (
@@ -144,7 +143,6 @@ export default function ResultsSection({
 
       <div className="overall-summary-card">
         <div className="card-header">
-          <span className="card-icon">🎓</span>
           <h3>Academic Summary</h3>
         </div>
         <div className="summary-content">
@@ -179,7 +177,6 @@ export default function ResultsSection({
                 {calculatedResult.honorStatus &&
                 calculatedResult.honorStatus !== 'Not Qualified' ? (
                   <div className="honor-badge animate-pop">
-                    <span className="honor-icon">🎖️</span>
                     <div className="honor-texts">
                       <span className="honor-title">{calculatedResult.honorStatus}</span>
                       <span className="honor-subtitle">OFFICIAL DEAN&apos;S LISTER</span>
@@ -212,7 +209,7 @@ export default function ResultsSection({
                     onClick={onSaveRecord}
                     disabled={isSavingRecord}
                   >
-                    {isSavingRecord ? 'Saving to PostgreSQL...' : '☁️ Save to Cloud DB'}
+                    {isSavingRecord ? 'Saving to PostgreSQL...' : 'Save to Cloud DB'}
                   </button>
                   {saveSuccessMessage && (
                     <div style={{ marginTop: '0.5rem', fontSize: '0.8rem', color: '#2ecc71', fontWeight: 600 }}>

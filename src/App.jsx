@@ -9,7 +9,11 @@ import {
   buildUnitsMap,
   calculateTermGWA,
 } from './utils/curriculum';
-import { getAffectedSubjects, getReplacementSubjects } from './data_prerequisites';
+import {
+  getAffectedSubjects,
+  getCourseDetails,
+  getReplacementSubjects,
+} from './data_prerequisites';
 import {
   fetchColleges,
   fetchProgramCurriculum,
@@ -163,6 +167,7 @@ function App() {
   const [newSubject, setNewSubject] = useState({ code: '', title: '', units: 3 });
   const [subjectToDelete, setSubjectToDelete] = useState(null);
   const [subjectToEdit, setSubjectToEdit] = useState(null);
+  const [courseInfoStack, setCourseInfoStack] = useState([]);
   const [errorMessage, setErrorMessage] = useState(null);
 
   // Manual Calculation State
@@ -304,6 +309,40 @@ function App() {
   const cancelEdit = () => {
     setSubjectToEdit(null);
   };
+
+  const handleInspectCourse = (code, fallbackSubject = null, pushToStack = false) => {
+    const details = getCourseDetails(code, termsData, fallbackSubject);
+    if (!details) return;
+
+    let statusLabel = fallbackSubject?.statusLabel || null;
+    let statusClass = fallbackSubject?.statusClass || '';
+    if (!statusLabel && details.termIndex >= 0) {
+      if (details.termIndex < safeTermIndex) {
+        statusLabel = 'Earlier Term';
+        statusClass = 'status-passed';
+      } else if (details.termIndex > safeTermIndex) {
+        statusLabel = 'Upcoming Term';
+        statusClass = 'status-enrolled';
+      } else {
+        statusLabel = 'Current Term';
+        statusClass = 'status-enrolled';
+      }
+    }
+
+    const enriched = { ...details, statusLabel, statusClass };
+    setCourseInfoStack((prev) => (pushToStack ? [...prev, enriched] : [enriched]));
+  };
+
+  const handleBackCourse = () => {
+    setCourseInfoStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
+  };
+
+  const handleCloseCourse = () => {
+    setCourseInfoStack([]);
+  };
+
+  const activeCourseInfo =
+    courseInfoStack.length > 0 ? courseInfoStack[courseInfoStack.length - 1] : null;
 
   const handleSaveEdit = () => {
     if (!subjectToEdit) return;
@@ -705,7 +744,7 @@ function App() {
         <div className="header">
           <div className="header-left">
             <div className="app-branding" onClick={handleGoHome}>
-              Grado ni Yano · {apiConnected ? '☁️ Cloud DB' : '⚡ Local Mode'}
+              Grado ni Yano · {apiConnected ? 'Cloud DB' : 'Local Mode'}
             </div>
             <h1 className="title" onClick={handleGoHome} title="Go to Home">
               Report of Grades
@@ -795,6 +834,7 @@ function App() {
           onUnitChange={handleUnitChange}
           onToggleDrop={toggleSubjectDrop}
           onAddCurriculumSubject={handleAddCurriculumSubject}
+          onInspectCourse={(code, sub) => handleInspectCourse(code, sub, false)}
           onStartEdit={handleStartEdit}
           onRemoveSubject={handleRemoveSubject}
           onStartAdding={() => setIsAddingSubject(true)}
@@ -830,6 +870,11 @@ function App() {
         onEditChange={setSubjectToEdit}
         onCancelEdit={cancelEdit}
         onSaveEdit={handleSaveEdit}
+        courseInfo={activeCourseInfo}
+        canGoBackCourse={courseInfoStack.length > 1}
+        onSelectCourse={(code, sub) => handleInspectCourse(code, sub, true)}
+        onBackCourse={handleBackCourse}
+        onCloseCourse={handleCloseCourse}
       />
     </>
   );

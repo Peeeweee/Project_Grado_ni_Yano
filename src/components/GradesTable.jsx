@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { GRADE_OPTIONS } from '../utils/curriculum';
 import { getSubjectRequisites } from '../data_prerequisites';
 
@@ -15,6 +15,7 @@ export default function GradesTable({
   onUnitChange,
   onToggleDrop,
   onAddCurriculumSubject,
+  onInspectCourse,
   onStartEdit,
   onRemoveSubject,
   onStartAdding,
@@ -24,10 +25,29 @@ export default function GradesTable({
 }) {
   const [addMode, setAddMode] = useState('curriculum'); // 'curriculum' | 'custom'
   const [showAllReplacements, setShowAllReplacements] = useState(false);
+  const [expandedDropId, setExpandedDropId] = useState(null);
 
-  const hasDropped = droppedSubjects.length > 0;
   const eligibleList = replacementSubjects.eligible || [];
   const visibleReplacements = showAllReplacements ? eligibleList : eligibleList.slice(0, 4);
+
+  const latestDroppedId =
+    droppedSubjects.length > 0 ? droppedSubjects[droppedSubjects.length - 1] : null;
+  const activeDropId =
+    expandedDropId === '__none__'
+      ? null
+      : expandedDropId && droppedSubjects.includes(expandedDropId)
+        ? expandedDropId
+        : latestDroppedId;
+
+  const handleToggleDropClick = (subId, isCurrentlyDropped) => {
+    onToggleDrop(subId);
+    if (!isCurrentlyDropped) {
+      setExpandedDropId(subId);
+      setShowAllReplacements(false);
+    } else if (expandedDropId === subId) {
+      setExpandedDropId(null);
+    }
+  };
 
   return (
     <div className="grades-card">
@@ -49,6 +69,7 @@ export default function GradesTable({
               const grade = grades[sub.id] !== undefined ? grades[sub.id] : '';
               const isDropped = droppedSubjects.includes(sub.id);
               const { prerequisites, corequisites } = getSubjectRequisites(sub.code);
+              const currentUnits = units[sub.id] !== undefined ? units[sub.id] : sub.units;
 
               let remarks = 'ENROLLED';
               let statusClass = 'status-enrolled';
@@ -74,89 +95,246 @@ export default function GradesTable({
                 }
               }
 
+              const inspectSubjectPayload = {
+                ...sub,
+                units: currentUnits,
+                statusLabel: remarks,
+                statusClass,
+              };
+
+              const isInlineExpanded = isDropped && activeDropId === sub.id;
+
               return (
-                <tr key={sub.id} className={isDropped ? 'row-dropped' : ''}>
-                  <td className="subject-code">{sub.code}</td>
-                  <td className="subject-title">
-                    <div>{sub.title}</div>
-                    {(prerequisites.length > 0 || corequisites.length > 0) && (
-                      <div className="subject-reqs">
-                        {prerequisites.length > 0 && (
-                          <span className="req-pill">Pre-req: {prerequisites.join(', ')}</span>
-                        )}
-                        {corequisites.length > 0 && (
-                          <span className="req-pill coreq">Co-req: {corequisites.join(', ')}</span>
-                        )}
+                <Fragment key={sub.id}>
+                  <tr className={isDropped ? 'row-dropped' : ''}>
+                    <td className="subject-code">
+                      <button
+                        type="button"
+                        className="course-link-btn course-code-btn"
+                        title={`View course info for ${sub.code}`}
+                        onClick={() => onInspectCourse && onInspectCourse(sub.code, inspectSubjectPayload)}
+                      >
+                        {sub.code}
+                      </button>
+                    </td>
+                    <td className="subject-title">
+                      <div>
+                        <button
+                          type="button"
+                          className="course-link-btn course-title-btn"
+                          title={`View course info for ${sub.title}`}
+                          onClick={() => onInspectCourse && onInspectCourse(sub.code, inspectSubjectPayload)}
+                        >
+                          {sub.title}
+                        </button>
                       </div>
-                    )}
-                  </td>
-                  <td className="cell-unit" data-label="Unit">
-                    <input
-                      className="unit-input"
-                      type="number"
-                      min="0"
-                      step="0.5"
-                      disabled={isDropped}
-                      value={units[sub.id] !== undefined ? units[sub.id] : sub.units}
-                      onChange={(e) => onUnitChange(sub.id, e.target.value)}
-                    />
-                  </td>
-                  <td className="cell-grade" data-label="Final">
-                    {isDropped ? (
-                      <span className="dropped-grade-pill">DRP</span>
-                    ) : (
-                      <select
-                        className="grade-input"
-                        value={grade}
-                        onChange={(e) => onGradeChange(sub.id, e.target.value)}
-                      >
-                        <option value="">--</option>
-                        {GRADE_OPTIONS.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </td>
-                  <td className="mobile-hide">
-                    <span className={statusClass}>{remarks}</span>
-                  </td>
-                  <td className="cell-include">
-                    <button
-                      type="button"
-                      className={`status-toggle-pill ${isDropped ? 'is-dropped' : 'is-enrolled'}`}
-                      title={
-                        isDropped
-                          ? 'Click to restore this subject'
-                          : 'Click to drop this subject (DRP)'
-                      }
-                      onClick={() => onToggleDrop(sub.id)}
-                    >
-                      {isDropped ? 'DROPPED ↩' : 'ENROLLED'}
-                    </button>
-                  </td>
-                  <td className="cell-actions">
-                    <div className="action-buttons">
+                      {(prerequisites.length > 0 || corequisites.length > 0) && (
+                        <div className="subject-reqs">
+                          {prerequisites.length > 0 && (
+                            <span className="req-pill">
+                              Pre-req:{' '}
+                              {prerequisites.map((reqCode, idx) => (
+                                <Fragment key={reqCode}>
+                                  {idx > 0 && ', '}
+                                  <button
+                                    type="button"
+                                    className="req-code-link"
+                                    title={`View course info for ${reqCode}`}
+                                    onClick={() => onInspectCourse && onInspectCourse(reqCode)}
+                                  >
+                                    {reqCode}
+                                  </button>
+                                </Fragment>
+                              ))}
+                            </span>
+                          )}
+                          {corequisites.length > 0 && (
+                            <span className="req-pill coreq">
+                              Co-req:{' '}
+                              {corequisites.map((reqCode, idx) => (
+                                <Fragment key={reqCode}>
+                                  {idx > 0 && ', '}
+                                  <button
+                                    type="button"
+                                    className="req-code-link"
+                                    title={`View course info for ${reqCode}`}
+                                    onClick={() => onInspectCourse && onInspectCourse(reqCode)}
+                                  >
+                                    {reqCode}
+                                  </button>
+                                </Fragment>
+                              ))}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                    <td className="cell-unit" data-label="Unit">
+                      <input
+                        className="unit-input"
+                        type="number"
+                        min="0"
+                        step="0.5"
+                        disabled={isDropped}
+                        value={currentUnits}
+                        onChange={(e) => onUnitChange(sub.id, e.target.value)}
+                      />
+                    </td>
+                    <td className="cell-grade" data-label="Final">
+                      {isDropped ? (
+                        <span className="dropped-grade-pill">DRP</span>
+                      ) : (
+                        <select
+                          className="grade-input"
+                          value={grade}
+                          onChange={(e) => onGradeChange(sub.id, e.target.value)}
+                        >
+                          <option value="">--</option>
+                          {GRADE_OPTIONS.map((opt) => (
+                            <option key={opt} value={opt}>
+                              {opt}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </td>
+                    <td className="mobile-hide">
+                      <span className={statusClass}>{remarks}</span>
+                    </td>
+                    <td className="cell-include">
                       <button
                         type="button"
-                        className="edit-row-btn"
-                        title="Edit Subject"
-                        onClick={() => onStartEdit(sub)}
+                        className={`status-toggle-pill ${isDropped ? 'is-dropped' : 'is-enrolled'}`}
+                        title={
+                          isDropped
+                            ? 'Click to restore this subject'
+                            : 'Click to drop this subject (DRP)'
+                        }
+                        onClick={() => handleToggleDropClick(sub.id, isDropped)}
                       >
-                        ✎
+                        {isDropped ? 'DROPPED' : 'ENROLLED'}
                       </button>
-                      <button
-                        type="button"
-                        className="remove-btn"
-                        title="Remove Subject"
-                        onClick={() => onRemoveSubject(sub.id)}
-                      >
-                        ×
-                      </button>
-                    </div>
-                  </td>
-                </tr>
+                    </td>
+                    <td className="cell-actions">
+                      <div className="action-buttons">
+                        <button
+                          type="button"
+                          className="edit-row-btn"
+                          title="Edit Subject"
+                          onClick={() => onStartEdit(sub)}
+                        >
+                          ✎
+                        </button>
+                        <button
+                          type="button"
+                          className="remove-btn"
+                          title="Remove Subject"
+                          onClick={() => onRemoveSubject(sub.id)}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  {/* Inline Eligible Replacement Subjects directly below the dropped subject */}
+                  {isDropped && eligibleList.length > 0 && (
+                    <tr className="replacement-inline-row">
+                      <td colSpan="7" className="replacement-inline-cell">
+                        {isInlineExpanded ? (
+                          <div className="replacement-panel replacement-panel-inline animate-fade-in">
+                            <div className="replacement-header">
+                              <span>Eligible Replacement Subjects (Irregular Load)</span>
+                              <div className="replacement-header-actions">
+                                <span className="replacement-count">
+                                  {eligibleList.length} available
+                                </span>
+                                <button
+                                  type="button"
+                                  className="replacement-toggle-btn"
+                                  onClick={() => setExpandedDropId('__none__')}
+                                >
+                                  Hide
+                                </button>
+                              </div>
+                            </div>
+                            <p className="replacement-note">
+                              Replacement options for dropped <strong>{sub.code}</strong>. These
+                              curriculum subjects have all prerequisites met (or no prerequisites)
+                              and can be added to your current load:
+                            </p>
+                            <div className="replacement-grid">
+                              {visibleReplacements.map((rep) => (
+                                <div key={`${rep.fromTerm}-${rep.id}`} className="replacement-card">
+                                  <div className="replacement-info">
+                                    <div className="replacement-top">
+                                      <button
+                                        type="button"
+                                        className="course-link-btn replacement-code-btn"
+                                        onClick={() =>
+                                          onInspectCourse && onInspectCourse(rep.code, rep)
+                                        }
+                                      >
+                                        <strong>{rep.code}</strong>
+                                      </button>
+                                      <span className="replacement-units">{rep.units}u</span>
+                                      <span className="replacement-tag">{rep.tag}</span>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      className="course-link-btn replacement-title"
+                                      onClick={() =>
+                                        onInspectCourse && onInspectCourse(rep.code, rep)
+                                      }
+                                    >
+                                      {rep.title}
+                                    </button>
+                                    <div className="replacement-term">From: {rep.fromTerm}</div>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    className="replacement-add-btn"
+                                    onClick={() => onAddCurriculumSubject(rep)}
+                                  >
+                                    + Add
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                            {eligibleList.length > 4 && (
+                              <button
+                                type="button"
+                                className="replacement-more-btn"
+                                onClick={() => setShowAllReplacements((prev) => !prev)}
+                              >
+                                {showAllReplacements
+                                  ? 'Show fewer suggestions'
+                                  : `View all ${eligibleList.length} eligible subjects`}
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="replacement-collapsed-bar">
+                            <span>
+                              Eligible Replacement Subjects ({eligibleList.length} available) for{' '}
+                              <strong>{sub.code}</strong>
+                            </span>
+                            <button
+                              type="button"
+                              className="replacement-toggle-btn"
+                              onClick={() => {
+                                setExpandedDropId(sub.id);
+                                setShowAllReplacements(false);
+                              }}
+                            >
+                              Show replacements
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               );
             })
           ) : (
@@ -170,59 +348,11 @@ export default function GradesTable({
         </tbody>
       </table>
 
-      {/* Irregular Student Replacement Suggestions (shown when 1+ subject is dropped) */}
-      {hasDropped && eligibleList.length > 0 && (
-        <div className="replacement-panel animate-fade-in">
-          <div className="replacement-header">
-            <span>🔄 Eligible Replacement Subjects (Irregular Load)</span>
-            <span className="replacement-count">{eligibleList.length} available</span>
-          </div>
-          <p className="replacement-note">
-            You dropped {droppedSubjects.length} subject{droppedSubjects.length > 1 ? 's' : ''}.
-            These curriculum subjects have all prerequisites met (or no prerequisites) and can be
-            added to your current load:
-          </p>
-          <div className="replacement-grid">
-            {visibleReplacements.map((sub) => (
-              <div key={`${sub.fromTerm}-${sub.id}`} className="replacement-card">
-                <div className="replacement-info">
-                  <div className="replacement-top">
-                    <strong>{sub.code}</strong>
-                    <span className="replacement-units">{sub.units}u</span>
-                    <span className="replacement-tag">{sub.tag}</span>
-                  </div>
-                  <div className="replacement-title">{sub.title}</div>
-                  <div className="replacement-term">From: {sub.fromTerm}</div>
-                </div>
-                <button
-                  type="button"
-                  className="replacement-add-btn"
-                  onClick={() => onAddCurriculumSubject(sub)}
-                >
-                  + Add
-                </button>
-              </div>
-            ))}
-          </div>
-          {eligibleList.length > 4 && (
-            <button
-              type="button"
-              className="replacement-more-btn"
-              onClick={() => setShowAllReplacements((prev) => !prev)}
-            >
-              {showAllReplacements
-                ? 'Show fewer suggestions'
-                : `View all ${eligibleList.length} eligible subjects`}
-            </button>
-          )}
-        </div>
-      )}
-
       {/* Prerequisite Cascade Warning (when dropped or failed subjects block later courses) */}
       {affectedSubjects.length > 0 && (
         <div className="prereq-impact-panel animate-fade-in">
           <div className="prereq-impact-header">
-            <span>⚠️ Prerequisite Impact Warning</span>
+            <span>Prerequisite Impact Warning</span>
             <span className="prereq-impact-count">
               {affectedSubjects.length} future subject{affectedSubjects.length > 1 ? 's' : ''}{' '}
               blocked
@@ -236,7 +366,13 @@ export default function GradesTable({
             {affectedSubjects.map((item, idx) => (
               <div key={`${item.code}-${idx}`} className="prereq-impact-item">
                 <div>
-                  <strong>{item.code}</strong> — {item.title}
+                  <button
+                    type="button"
+                    className="course-link-btn"
+                    onClick={() => onInspectCourse && onInspectCourse(item.code, item)}
+                  >
+                    <strong>{item.code}</strong> — {item.title}
+                  </button>
                   <div className="prereq-impact-term">{item.termName}</div>
                 </div>
                 <span className="prereq-blocked-badge">Needs {item.blockedBy.join(', ')}</span>
@@ -285,11 +421,23 @@ export default function GradesTable({
                   <div key={`pick-${sub.fromTerm}-${sub.id}`} className="replacement-card">
                     <div className="replacement-info">
                       <div className="replacement-top">
-                        <strong>{sub.code}</strong>
+                        <button
+                          type="button"
+                          className="course-link-btn replacement-code-btn"
+                          onClick={() => onInspectCourse && onInspectCourse(sub.code, sub)}
+                        >
+                          <strong>{sub.code}</strong>
+                        </button>
                         <span className="replacement-units">{sub.units}u</span>
                         <span className="replacement-tag">{sub.tag}</span>
                       </div>
-                      <div className="replacement-title">{sub.title}</div>
+                      <button
+                        type="button"
+                        className="course-link-btn replacement-title"
+                        onClick={() => onInspectCourse && onInspectCourse(sub.code, sub)}
+                      >
+                        {sub.title}
+                      </button>
                       <div className="replacement-term">From: {sub.fromTerm}</div>
                     </div>
                     <button

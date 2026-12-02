@@ -340,3 +340,77 @@ export function getReplacementSubjects({
   return { eligible, unavailable };
 }
 
+/**
+ * Looks up full course metadata across all curriculum terms for the Course Info Card.
+ * Returns code, title, units, termName, prerequisites, corequisites, and downstream dependents.
+ */
+export function getCourseDetails(code, allTerms = [], fallbackSubject = null) {
+  const norm = normalizeCode(code);
+  if (!norm) return null;
+
+  const subjectIndex = new Map();
+  if (Array.isArray(allTerms)) {
+    allTerms.forEach((term, termIdx) => {
+      (term.subjects || []).forEach((sub) => {
+        const key = normalizeCode(sub.code);
+        if (key && !subjectIndex.has(key)) {
+          subjectIndex.set(key, {
+            ...sub,
+            termName: term.name,
+            termIndex: termIdx,
+          });
+        }
+      });
+    });
+  }
+
+  const found = subjectIndex.get(norm);
+  const { prerequisites, corequisites } = getSubjectRequisites(norm);
+
+  const enrichReq = (reqCode) => {
+    const reqNorm = normalizeCode(reqCode);
+    const match = subjectIndex.get(reqNorm);
+    return {
+      code: match?.code || reqCode,
+      title: match?.title || null,
+      units: match?.units ?? null,
+      termName: match?.termName || null,
+    };
+  };
+
+  const dependents = [];
+  const seenDependents = new Set();
+  if (Array.isArray(allTerms)) {
+    allTerms.forEach((term) => {
+      (term.subjects || []).forEach((sub) => {
+        const subNorm = normalizeCode(sub.code);
+        if (!subNorm || subNorm === norm || seenDependents.has(subNorm)) return;
+        const reqs = getSubjectRequisites(sub.code);
+        const isPre = reqs.prerequisites.some((r) => normalizeCode(r) === norm);
+        const isCo = reqs.corequisites.some((r) => normalizeCode(r) === norm);
+        if (isPre || isCo) {
+          seenDependents.add(subNorm);
+          dependents.push({
+            code: sub.code,
+            title: sub.title,
+            units: sub.units,
+            termName: term.name,
+            relation: isCo && !isPre ? 'Co-requisite' : 'Prerequisite',
+          });
+        }
+      });
+    });
+  }
+
+  return {
+    code: found?.code || fallbackSubject?.code || code,
+    title: found?.title || fallbackSubject?.title || 'Course details not in current prospectus',
+    units: fallbackSubject?.units ?? found?.units ?? null,
+    termName: found?.termName || fallbackSubject?.fromTerm || null,
+    termIndex: found?.termIndex ?? -1,
+    prerequisites: prerequisites.map(enrichReq),
+    corequisites: corequisites.map(enrichReq),
+    dependents,
+  };
+}
+
