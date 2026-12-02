@@ -823,6 +823,7 @@ function App() {
 
         <GradesTable
           subjects={currentTerm?.subjects || []}
+          allTerms={termsData}
           grades={grades}
           units={units}
           droppedSubjects={droppedSubjects}

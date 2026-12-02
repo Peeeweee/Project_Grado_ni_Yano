@@ -1,9 +1,33 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useMemo, useState, useRef, useEffect } from 'react';
+import { CURRICULUMS } from '../data';
 import { GRADE_OPTIONS } from '../utils/curriculum';
-import { getSubjectRequisites } from '../data_prerequisites';
+import { getSubjectRequisites, normalizeCode } from '../data_prerequisites';
+
+// Build deduplicated master list of all official USeP prospectus subjects once
+const ALL_USEP_SUBJECTS = (() => {
+  const map = new Map();
+  Object.values(CURRICULUMS).forEach((terms) => {
+    terms.forEach((term) => {
+      (term.subjects || []).forEach((sub) => {
+        const key = `${normalizeCode(sub.code)}::${String(sub.title || '').trim().toLowerCase()}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            code: sub.code,
+            title: sub.title,
+            units: sub.units,
+            termName: term.name,
+            inProgram: false,
+          });
+        }
+      });
+    });
+  });
+  return Array.from(map.values());
+})();
 
 export default function GradesTable({
   subjects,
+  allTerms = [],
   grades,
   units,
   droppedSubjects = [],
@@ -25,9 +49,107 @@ export default function GradesTable({
   onNewSubjectChange,
   onAddSubject,
 }) {
-  const [addMode, setAddMode] = useState('curriculum'); // 'curriculum' | 'custom'
   const [showAllReplacements, setShowAllReplacements] = useState(false);
   const [expandedDropId, setExpandedDropId] = useState(null);
+  const [activeSearchField, setActiveSearchField] = useState(null); // 'code' | 'title' | null
+  const addFormRef = useRef(null);
+
+  useEffect(() => {
+    if (!activeSearchField) return undefined;
+    const handleOutsideClick = (e) => {
+      if (addFormRef.current && !addFormRef.current.contains(e.target)) {
+        setActiveSearchField(null);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [activeSearchField]);
+
+  // Combine current program's prospectus subjects (prioritized) with full USeP catalog
+  const searchableCatalog = useMemo(() => {
+    const currentCodes = new Set(subjects.map((s) => normalizeCode(s.code)));
+    const seen = new Set();
+    const list = [];
+
+    // 1. Current program prospectus subjects first
+    if (Array.isArray(allTerms)) {
+      allTerms.forEach((term) => {
+        (term.subjects || []).forEach((sub) => {
+          const norm = normalizeCode(sub.code);
+          const key = `${norm}::${String(sub.title || '').trim().toLowerCase()}`;
+          if (!norm || seen.has(key) || currentCodes.has(norm)) return;
+          seen.add(key);
+          list.push({
+            code: sub.code,
+            title: sub.title,
+            units: sub.units,
+            termName: term.name,
+            inProgram: true,
+          });
+        });
+      });
+    }
+
+    // 2. Remaining USeP prospectus subjects across all programs
+    ALL_USEP_SUBJECTS.forEach((sub) => {
+      const norm = normalizeCode(sub.code);
+      const key = `${norm}::${String(sub.title || '').trim().toLowerCase()}`;
+      if (seen.has(key) || currentCodes.has(norm)) return;
+      seen.add(key);
+      list.push(sub);
+    });
+
+    return list;
+  }, [allTerms, subjects]);
+
+  const searchSuggestions = useMemo(() => {
+    if (!activeSearchField) return [];
+    const rawQuery =
+      activeSearchField === 'code' ? newSubject.code || '' : newSubject.title || '';
+    const q = rawQuery.trim().toLowerCase();
+
+    if (!q) {
+      // Show top prospectus subjects from the student's own program before typing
+      return searchableCatalog.filter((s) => s.inProgram).slice(0, 8);
+    }
+
+    const qCompact = q.replace(/\s+/g, '');
+    const scored = [];
+
+    for (const item of searchableCatalog) {
+      const codeLower = String(item.code || '').toLowerCase();
+      const codeCompact = codeLower.replace(/\s+/g, '');
+      const titleLower = String(item.title || '').toLowerCase();
+
+      let score = 0;
+      if (codeLower.startsWith(q) || codeCompact.startsWith(qCompact)) {
+        score = 100;
+      } else if (titleLower.startsWith(q)) {
+        score = 85;
+      } else if (codeLower.includes(q) || codeCompact.includes(qCompact)) {
+        score = 70;
+      } else if (titleLower.includes(q)) {
+        score = 55;
+      }
+
+      if (score > 0) {
+        if (item.inProgram) score += 20;
+        scored.push({ item, score });
+      }
+    }
+
+    scored.sort((a, b) => b.score - a.score || a.item.code.localeCompare(b.item.code));
+    return scored.slice(0, 8).map((entry) => entry.item);
+  }, [activeSearchField, newSubject.code, newSubject.title, searchableCatalog]);
+
+  const handleSelectSuggestion = (item) => {
+    onNewSubjectChange({
+      code: item.code,
+      title: item.title,
+      units: item.units,
+    });
+    setActiveSearchField(null);
+  };
 
   const eligibleList = replacementSubjects.eligible || [];
   const visibleReplacements = showAllReplacements ? eligibleList : eligibleList.slice(0, 4);
@@ -415,13 +537,13 @@ export default function GradesTable({
         </div>
       )}
 
-      <div className="add-subject-container">
+      <div className="add-subject-container" ref={addFormRef}>
         {!isAddingSubject ? (
           <button
             type="button"
             className="add-subject-btn"
             onClick={() => {
-              setAddMode(eligibleList.length > 0 ? 'curriculum' : 'custom');
+              setActiveSearchField(null);
               onStartAdding();
             }}
           >
@@ -429,96 +551,111 @@ export default function GradesTable({
           </button>
         ) : (
           <div className="add-subject-panel animate-fade-in">
-            {eligibleList.length > 0 && (
-              <div className="add-mode-tabs">
+            <div className="add-subject-form">
+              <input
+                className="new-input code-field"
+                placeholder="Code"
+                autoComplete="off"
+                value={newSubject.code}
+                onFocus={() => setActiveSearchField('code')}
+                onChange={(e) => {
+                  onNewSubjectChange({ ...newSubject, code: e.target.value });
+                  setActiveSearchField('code');
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setActiveSearchField(null);
+                  if (e.key === 'Enter') {
+                    setActiveSearchField(null);
+                    onAddSubject();
+                  }
+                }}
+              />
+              <input
+                className="new-input title-field"
+                placeholder="Title"
+                autoComplete="off"
+                value={newSubject.title}
+                onFocus={() => setActiveSearchField('title')}
+                onChange={(e) => {
+                  onNewSubjectChange({ ...newSubject, title: e.target.value });
+                  setActiveSearchField('title');
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setActiveSearchField(null);
+                  if (e.key === 'Enter') {
+                    setActiveSearchField(null);
+                    onAddSubject();
+                  }
+                }}
+              />
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                className="new-input unit-field"
+                placeholder="3"
+                value={newSubject.units}
+                onFocus={() => setActiveSearchField(null)}
+                onChange={(e) => onNewSubjectChange({ ...newSubject, units: e.target.value })}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') onAddSubject();
+                }}
+              />
+              <div className="add-actions">
                 <button
                   type="button"
-                  className={`add-mode-tab ${addMode === 'curriculum' ? 'is-active' : ''}`}
-                  onClick={() => setAddMode('curriculum')}
+                  className="confirm-add-btn"
+                  onClick={() => {
+                    setActiveSearchField(null);
+                    onAddSubject();
+                  }}
                 >
-                  From Curriculum ({eligibleList.length} Eligible)
+                  Add
                 </button>
                 <button
                   type="button"
-                  className={`add-mode-tab ${addMode === 'custom' ? 'is-active' : ''}`}
-                  onClick={() => setAddMode('custom')}
+                  className="cancel-add-btn"
+                  onClick={() => {
+                    setActiveSearchField(null);
+                    onCancelAdding();
+                  }}
                 >
-                  Custom Subject
+                  Cancel
                 </button>
               </div>
-            )}
+            </div>
 
-            {addMode === 'curriculum' && eligibleList.length > 0 ? (
-              <div className="curriculum-picker-list">
-                {eligibleList.map((sub) => (
-                  <div key={`pick-${sub.fromTerm}-${sub.id}`} className="replacement-card">
-                    <div className="replacement-info">
-                      <div className="replacement-top">
-                        <button
-                          type="button"
-                          className="course-link-btn replacement-code-btn"
-                          onClick={() => onInspectCourse && onInspectCourse(sub.code, sub)}
-                        >
-                          <strong>{sub.code}</strong>
-                        </button>
-                        <span className="replacement-units">{sub.units}u</span>
-                        <span className="replacement-tag">{sub.tag}</span>
-                      </div>
-                      <button
-                        type="button"
-                        className="course-link-btn replacement-title"
-                        onClick={() => onInspectCourse && onInspectCourse(sub.code, sub)}
-                      >
-                        {sub.title}
-                      </button>
-                      <div className="replacement-term">From: {sub.fromTerm}</div>
+            {activeSearchField && searchSuggestions.length > 0 && (
+              <div className="prospectus-suggest-list animate-fade-in" role="listbox">
+                <div className="prospectus-suggest-header">
+                  <span>USeP Prospectus Suggestions</span>
+                  <span>{searchSuggestions.length} shown</span>
+                </div>
+                {searchSuggestions.map((item) => (
+                  <button
+                    key={`${item.code}-${item.title}`}
+                    type="button"
+                    role="option"
+                    className="prospectus-suggest-item"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      handleSelectSuggestion(item);
+                    }}
+                  >
+                    <div className="prospectus-suggest-main">
+                      <span className="prospectus-suggest-code">{item.code}</span>
+                      <span className="prospectus-suggest-title">{item.title}</span>
                     </div>
-                    <button
-                      type="button"
-                      className="replacement-add-btn"
-                      onClick={() => onAddCurriculumSubject(sub)}
-                    >
-                      + Add
-                    </button>
-                  </div>
+                    <div className="prospectus-suggest-meta">
+                      <span className="prospectus-suggest-units">{item.units}u</span>
+                      <span
+                        className={`prospectus-suggest-tag ${item.inProgram ? 'is-program' : ''}`}
+                      >
+                        {item.inProgram ? item.termName : 'USeP Catalog'}
+                      </span>
+                    </div>
+                  </button>
                 ))}
-                <div style={{ marginTop: '0.75rem', textAlign: 'right' }}>
-                  <button type="button" className="cancel-add-btn" onClick={onCancelAdding}>
-                    Done
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="add-subject-form">
-                <input
-                  className="new-input code-field"
-                  placeholder="Code"
-                  value={newSubject.code}
-                  onChange={(e) => onNewSubjectChange({ ...newSubject, code: e.target.value })}
-                />
-                <input
-                  className="new-input title-field"
-                  placeholder="Title"
-                  value={newSubject.title}
-                  onChange={(e) => onNewSubjectChange({ ...newSubject, title: e.target.value })}
-                />
-                <input
-                  type="number"
-                  min="0"
-                  step="0.5"
-                  className="new-input unit-field"
-                  placeholder="3"
-                  value={newSubject.units}
-                  onChange={(e) => onNewSubjectChange({ ...newSubject, units: e.target.value })}
-                />
-                <div className="add-actions">
-                  <button type="button" className="confirm-add-btn" onClick={onAddSubject}>
-                    Add
-                  </button>
-                  <button type="button" className="cancel-add-btn" onClick={onCancelAdding}>
-                    Cancel
-                  </button>
-                </div>
               </div>
             )}
           </div>
