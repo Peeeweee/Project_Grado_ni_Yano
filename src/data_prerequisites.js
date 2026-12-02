@@ -309,7 +309,8 @@ export function getReplacementSubjects({
   const seenCodes = new Set();
 
   allTerms.forEach((term, idx) => {
-    if (idx === currentTermIndex) return;
+    // Earlier terms (< currentTermIndex) are already completed; only suggest upcoming terms
+    if (idx <= currentTermIndex) return;
     (term.subjects || []).forEach((sub) => {
       const norm = normalizeCode(sub.code);
       if (currentSet.has(norm) || seenCodes.has(norm)) return;

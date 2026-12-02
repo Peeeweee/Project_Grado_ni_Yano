@@ -29,7 +29,7 @@ export default function SubjectModals({
     <>
       {courseInfo && (
         <div
-          className="modal-overlay animate-fade-in"
+          className="modal-overlay course-modal-overlay animate-fade-in"
           onClick={onCloseCourse}
           role="dialog"
           aria-modal="true"
@@ -39,112 +39,180 @@ export default function SubjectModals({
             className="modal-card course-info-card"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="course-info-header">
-              <div className="course-info-badges">
-                <span className="course-info-code">{courseInfo.code}</span>
-                {courseInfo.units !== null && courseInfo.units !== undefined && (
-                  <span className="course-info-units">
-                    {courseInfo.units} {Number(courseInfo.units) === 1 ? 'unit' : 'units'}
-                  </span>
-                )}
+            <div className="course-info-head">
+              <div className="course-info-head-main">
+                <div className="course-info-eyebrow">
+                  <span className="course-info-code">{courseInfo.code}</span>
+                  {courseInfo.units !== null && courseInfo.units !== undefined && (
+                    <>
+                      <span className="course-info-dot" aria-hidden="true">·</span>
+                      <span className="course-info-eyebrow-meta">
+                        {courseInfo.units} {Number(courseInfo.units) === 1 ? 'Unit' : 'Units'}
+                      </span>
+                    </>
+                  )}
+                  {courseInfo.termName && (
+                    <>
+                      <span className="course-info-dot" aria-hidden="true">·</span>
+                      <span className="course-info-eyebrow-meta">{courseInfo.termName}</span>
+                    </>
+                  )}
+                </div>
+                <h3 id="course-info-title" className="course-info-title">
+                  {courseInfo.title}
+                </h3>
+              </div>
+
+              <div className="course-info-head-actions">
                 {courseInfo.statusLabel && (
                   <span className={`course-info-status ${courseInfo.statusClass || ''}`}>
                     {courseInfo.statusLabel}
                   </span>
                 )}
+                <button
+                  type="button"
+                  className="course-info-close"
+                  onClick={onCloseCourse}
+                  aria-label="Close course information"
+                >
+                  ×
+                </button>
               </div>
-              <button
-                type="button"
-                className="course-info-close"
-                onClick={onCloseCourse}
-                aria-label="Close course information"
-              >
-                ×
-              </button>
             </div>
 
-            <h3 id="course-info-title" className="course-info-title">
-              {courseInfo.title}
-            </h3>
-
-            {courseInfo.termName && (
-              <div className="course-info-meta">
-                <span className="course-info-label">Term</span>
-                <span className="course-info-value">{courseInfo.termName}</span>
+            <div className="course-info-stats">
+              <div className="course-stat">
+                <span className="course-stat-label">Credit Units</span>
+                <span className="course-stat-value">
+                  {courseInfo.units !== null && courseInfo.units !== undefined
+                    ? courseInfo.units
+                    : '—'}
+                </span>
               </div>
-            )}
-
-            <div className="course-info-section">
-              <div className="course-info-label">Prerequisites</div>
-              {courseInfo.prerequisites.length > 0 ? (
-                <div className="course-info-chips">
-                  {courseInfo.prerequisites.map((req) => (
-                    <button
-                      key={`pre-${req.code}`}
-                      type="button"
-                      className="course-chip"
-                      onClick={() => onSelectCourse && onSelectCourse(req.code, req)}
-                    >
-                      <strong>{req.code}</strong>
-                      {req.title && <span>{req.title}</span>}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="course-info-empty">None</p>
-              )}
+              <div className="course-stat">
+                <span className="course-stat-label">Prerequisites</span>
+                <span className="course-stat-value">
+                  {courseInfo.prerequisites.length + courseInfo.corequisites.length}
+                </span>
+              </div>
+              <div className="course-stat">
+                <span className="course-stat-label">Unlocks</span>
+                <span className="course-stat-value">{courseInfo.dependents.length}</span>
+              </div>
             </div>
 
-            {courseInfo.corequisites.length > 0 && (
+            <div className="course-info-body">
               <div className="course-info-section">
-                <div className="course-info-label">Co-requisites</div>
-                <div className="course-info-chips">
-                  {courseInfo.corequisites.map((req) => (
-                    <button
-                      key={`co-${req.code}`}
-                      type="button"
-                      className="course-chip is-coreq"
-                      onClick={() => onSelectCourse && onSelectCourse(req.code, req)}
-                    >
-                      <strong>{req.code}</strong>
-                      {req.title && <span>{req.title}</span>}
-                    </button>
-                  ))}
+                <div className="course-info-section-head">
+                  <span className="course-info-label">Prerequisites</span>
+                  <span className="course-info-count">{courseInfo.prerequisites.length}</span>
                 </div>
+                {courseInfo.prerequisites.length > 0 ? (
+                  <div className="course-req-list">
+                    {courseInfo.prerequisites.map((req) => (
+                      <button
+                        key={`pre-${req.code}`}
+                        type="button"
+                        className="course-req-row"
+                        onClick={() => onSelectCourse && onSelectCourse(req.code, req)}
+                      >
+                        <div className="course-req-left">
+                          <span className="course-req-code">{req.code}</span>
+                          <div className="course-req-text">
+                            <span className="course-req-title">
+                              {req.title || 'Curriculum Subject'}
+                            </span>
+                            {req.termName && (
+                              <span className="course-req-term">{req.termName}</span>
+                            )}
+                          </div>
+                        </div>
+                        <span className="course-req-arrow" aria-hidden="true">›</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="course-info-empty">No prerequisites required.</p>
+                )}
               </div>
-            )}
 
-            <div className="course-info-section">
-              <div className="course-info-label">Required By</div>
-              {courseInfo.dependents.length > 0 ? (
-                <div className="course-info-chips">
-                  {courseInfo.dependents.map((dep) => (
-                    <button
-                      key={`dep-${dep.code}`}
-                      type="button"
-                      className="course-chip is-dependent"
-                      onClick={() => onSelectCourse && onSelectCourse(dep.code, dep)}
-                    >
-                      <strong>{dep.code}</strong>
-                      {dep.title && <span>{dep.title}</span>}
-                    </button>
-                  ))}
+              {courseInfo.corequisites.length > 0 && (
+                <div className="course-info-section">
+                  <div className="course-info-section-head">
+                    <span className="course-info-label">Co-requisites</span>
+                    <span className="course-info-count">{courseInfo.corequisites.length}</span>
+                  </div>
+                  <div className="course-req-list">
+                    {courseInfo.corequisites.map((req) => (
+                      <button
+                        key={`co-${req.code}`}
+                        type="button"
+                        className="course-req-row is-coreq"
+                        onClick={() => onSelectCourse && onSelectCourse(req.code, req)}
+                      >
+                        <div className="course-req-left">
+                          <span className="course-req-code is-coreq">{req.code}</span>
+                          <div className="course-req-text">
+                            <span className="course-req-title">
+                              {req.title || 'Curriculum Subject'}
+                            </span>
+                            {req.termName && (
+                              <span className="course-req-term">{req.termName}</span>
+                            )}
+                          </div>
+                        </div>
+                        <span className="course-req-arrow" aria-hidden="true">›</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              ) : (
-                <p className="course-info-empty">No downstream subjects listed</p>
               )}
+
+              <div className="course-info-section">
+                <div className="course-info-section-head">
+                  <span className="course-info-label">Unlocks / Required By</span>
+                  <span className="course-info-count">{courseInfo.dependents.length}</span>
+                </div>
+                {courseInfo.dependents.length > 0 ? (
+                  <div className="course-dep-grid">
+                    {courseInfo.dependents.map((dep) => (
+                      <button
+                        key={`dep-${dep.code}`}
+                        type="button"
+                        className="course-dep-tile"
+                        onClick={() => onSelectCourse && onSelectCourse(dep.code, dep)}
+                      >
+                        <div className="course-dep-top">
+                          <span className="course-dep-code">{dep.code}</span>
+                          <span className="course-req-arrow" aria-hidden="true">›</span>
+                        </div>
+                        <span className="course-dep-title">{dep.title}</span>
+                        {dep.termName && (
+                          <span className="course-dep-term">{dep.termName}</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="course-info-empty">
+                    No downstream subjects depend on this course.
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="course-info-footer">
               {canGoBackCourse ? (
-                <button type="button" className="modal-cancel-btn" onClick={onBackCourse}>
-                  ‹ Back
+                <button type="button" className="course-back-btn" onClick={onBackCourse}>
+                  ‹ Back to previous course
                 </button>
               ) : (
-                <span />
+                <span className="course-footer-hint">
+                  Select any linked course to inspect · Esc to close
+                </span>
               )}
-              <button type="button" className="modal-ok-btn" onClick={onCloseCourse}>
-                Close
+              <button type="button" className="course-done-btn" onClick={onCloseCourse}>
+                Done
               </button>
             </div>
           </div>
